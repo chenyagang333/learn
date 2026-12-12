@@ -138,4 +138,4 @@ docker ps --filter name=sing-box
 docker logs -f sing-box
 ```
 
-Next step: continue to [Client Installation & Configuration](/cloud-native/sing-box/docs/client).
+Next step: continue to [Client Installation & Configuration](/cloud-native/sing-box/client).

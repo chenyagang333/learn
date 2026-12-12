@@ -51,7 +51,7 @@ export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
           title: 'sing-box',
           subtitle:
             'Universal proxy platform: Docker server setup, Reality keypair generation, TUN client configuration, and troubleshooting.',
-          link: '/cloud-native/sing-box/docs/',
+          link: '/cloud-native/sing-box/server',
         },
       ],
       sections: {
@@ -60,38 +60,24 @@ export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
           emptyText: 'No documentation items yet.',
           items: [
             {
-              title: 'sing-box Server Installation & Configuration',
-              link: '/cloud-native/sing-box/docs/',
+              title: 'Server Installation & Configuration',
+              link: '/cloud-native/sing-box/server',
             },
             {
-              title: 'sing-box Client Installation & Configuration',
-              link: '/cloud-native/sing-box/docs/client',
+              title: 'Client Installation & Configuration',
+              link: '/cloud-native/sing-box/client',
             },
           ],
         },
         training: {
           title: 'Training',
           emptyText: 'No training items yet.',
-          items: [
-            {
-              title: 'sing-box & Reality Protocol Fundamentals',
-              link: '/cloud-native/sing-box/training/',
-            },
-          ],
+          items: [],
         },
         qa: {
           title: 'Q&A',
           emptyText: 'No Q&A items yet.',
-          items: [
-            {
-              title: 'How to generate Reality keypairs, UUID, and short_id?',
-              link: '/cloud-native/sing-box/qa/reality-keys',
-            },
-            {
-              title: 'Why can’t I access localhost / 127.0.0.1 with TUN enabled?',
-              link: '/cloud-native/sing-box/qa/tun-loopback',
-            },
-          ],
+          items: [],
         },
       },
     },
@@ -132,36 +118,12 @@ export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
       officialUrl: 'https://vuejs.org/',
       link: '/vue/',
       emptyText: 'No items in Vue yet.',
-      products: [
-        {
-          icon: 'MD',
-          title: 'Markdown Extension Examples',
-          subtitle:
-            'Syntax highlighting, custom containers, and documentation formatting conventions.',
-          link: '/vue/examples/docs/markdown-examples',
-        },
-        {
-          icon: 'API',
-          title: 'Runtime API Examples',
-          subtitle:
-            'Inspect site, theme, and page metadata with VitePress useData().',
-          link: '/vue/examples/docs/api-examples',
-        },
-      ],
+      products: [],
       sections: {
         docs: {
           title: 'Documentation',
           emptyText: 'No documentation items yet.',
-          items: [
-            {
-              title: 'Markdown Extension Examples',
-              link: '/vue/examples/docs/markdown-examples',
-            },
-            {
-              title: 'Runtime API Examples',
-              link: '/vue/examples/docs/api-examples',
-            },
-          ],
+          items: [],
         },
         training: {
           title: 'Training',
@@ -191,7 +153,7 @@ export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
           title: 'sing-box',
           subtitle:
             '通用网络代理平台：涵盖 Docker 服务端部署、Reality 密钥生成、TUN 客户端配置与排障指南。',
-          link: '/zh/cloud-native/sing-box/docs/',
+          link: '/zh/cloud-native/sing-box/server',
         },
       ],
       sections: {
@@ -200,38 +162,24 @@ export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
           emptyText: '暂无文档。',
           items: [
             {
-              title: 'sing-box 服务端安装与配置',
-              link: '/zh/cloud-native/sing-box/docs/',
+              title: '服务端安装与配置',
+              link: '/zh/cloud-native/sing-box/server',
             },
             {
-              title: 'sing-box 客户端安装与配置',
-              link: '/zh/cloud-native/sing-box/docs/client',
+              title: '客户端安装与配置',
+              link: '/zh/cloud-native/sing-box/client',
             },
           ],
         },
         training: {
           title: '培训',
           emptyText: '暂无培训课程。',
-          items: [
-            {
-              title: 'sing-box 网络代理基础与 Reality 原理',
-              link: '/zh/cloud-native/sing-box/training/',
-            },
-          ],
+          items: [],
         },
         qa: {
           title: 'Q&A',
           emptyText: '暂无常见问题。',
-          items: [
-            {
-              title: '如何生成并校验 Reality 公私钥、UUID 与 short_id？',
-              link: '/zh/cloud-native/sing-box/qa/reality-keys',
-            },
-            {
-              title: '开启全局 TUN 后本地 localhost / 127.0.0.1 服务无法访问怎么办？',
-              link: '/zh/cloud-native/sing-box/qa/tun-loopback',
-            },
-          ],
+          items: [],
         },
       },
     },
@@ -270,34 +218,12 @@ export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
       officialUrl: 'https://vuejs.org/',
       link: '/zh/vue/',
       emptyText: 'Vue 专区暂无内容。',
-      products: [
-        {
-          icon: 'MD',
-          title: 'Markdown 扩展语法示例',
-          subtitle: '代码块高亮、自定义提示容器与文档排版规范。',
-          link: '/zh/vue/examples/docs/markdown-examples',
-        },
-        {
-          icon: 'API',
-          title: 'VitePress 运行时 API 示例',
-          subtitle: '在 Markdown 与 Vue 中使用 useData() 访问站点元数据。',
-          link: '/zh/vue/examples/docs/api-examples',
-        },
-      ],
+      products: [],
       sections: {
         docs: {
           title: '文档',
           emptyText: '暂无文档。',
-          items: [
-            {
-              title: 'Markdown 扩展语法示例',
-              link: '/zh/vue/examples/docs/markdown-examples',
-            },
-            {
-              title: 'VitePress 运行时 API 示例',
-              link: '/zh/vue/examples/docs/api-examples',
-            },
-          ],
+          items: [],
         },
         training: {
           title: '培训',

@@ -3,10 +3,16 @@
    ========================================================================== */
 
 :root {
+  /* 全站 Header 与正文统一的水平内容间距 */
+  --learn-content-gutter: 24px;
   /* 全宽通栏布局：覆盖 VitePress 默认 1440px 最大宽度限制 */
   --vp-layout-max-width: 100%;
   /* 加宽左侧章节侧边栏宽度（默认 272px -> 340px） */
   --vp-sidebar-width: 340px;
+  /* 保持侧栏与正文一致的白色背景 */
+  --vp-sidebar-bg-color: var(--vp-c-bg);
+  /* 本地搜索遮罩：浅色半透明毛玻璃 */
+  --vp-backdrop-bg-color: rgba(255, 255, 255, 0.38);
 
   /* 品牌紫主色系（浅色模式） */
   --vp-c-brand-1: #6b1eb9;
@@ -27,6 +33,8 @@
 
 .dark {
   /* 品牌紫主色系（深色模式：使用 VitePress 原生干净暗色底，不加暗色蒙层） */
+  --vp-sidebar-bg-color: var(--vp-c-bg);
+  --vp-backdrop-bg-color: rgba(0, 0, 0, 0.38);
   --vp-c-brand-1: #a879ff;
   --vp-c-brand-2: #bd97ff;
   --vp-c-brand-3: #8b5cf6;

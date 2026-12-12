@@ -71,16 +71,6 @@ export default defineConfig({
             },
           },
         },
-        miniSearch: {
-          searchOptions: {
-            boostDocument(page) {
-              if (page.includes('/docs/')) return 2
-              if (page.includes('/training/')) return 1.5
-              if (page.includes('/qa/')) return 1.2
-              return 1
-            },
-          },
-        },
       },
     },
     socialLinks: [

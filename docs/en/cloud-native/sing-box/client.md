@@ -3,7 +3,7 @@
 This page covers installing the **sing-box** client, configuring TUN-mode routing with Reality, and verifying connectivity.
 
 ::: info Prerequisite
-Complete [Server Installation & Configuration](/cloud-native/sing-box/docs/) first and keep your `<YOUR_SERVER_IP>`, `<YOUR_UUID>`, `<YOUR_PUBLIC_KEY>`, and `<YOUR_SHORT_ID>` ready.
+Complete [Server Installation & Configuration](/cloud-native/sing-box/server) first and keep your `<YOUR_SERVER_IP>`, `<YOUR_UUID>`, `<YOUR_PUBLIC_KEY>`, and `<YOUR_SHORT_ID>` ready.
 :::
 
 ## 1. Install the Client

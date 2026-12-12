@@ -12,23 +12,12 @@ function buildNav(locale: 'en' | 'zh'): DefaultTheme.NavItem[] {
 function buildCategorySidebar(
   cat: CategoryDefinition,
 ): DefaultTheme.SidebarItem[] {
-  const sidebar: DefaultTheme.SidebarItem[] = []
-
-  for (const key of ['docs', 'training', 'qa'] as const) {
-    const sec = cat.sections[key]
-    if (sec.items.length) {
-      sidebar.push({
-        text: sec.title,
-        collapsed: false,
-        items: sec.items.map((item) => ({
-          text: item.title,
-          link: item.link,
-        })),
-      })
-    }
-  }
-
-  return sidebar
+  return [
+    ...cat.sections.docs.items.map((item) => ({
+      text: item.title,
+      link: item.link,
+    })),
+  ]
 }
 
 function buildSidebar(locale: 'en' | 'zh'): DefaultTheme.Sidebar {
@@ -37,13 +26,10 @@ function buildSidebar(locale: 'en' | 'zh'): DefaultTheme.Sidebar {
     const sidebarItems = buildCategorySidebar(cat)
     if (!sidebarItems.length) continue
 
-    for (const key of ['docs', 'training', 'qa'] as const) {
-      for (const item of cat.sections[key].items) {
-        // Match by item prefix /{group}/{item}/ (or /{lang}/{group}/{item}/)
-        const match = item.link.match(/^(\/(?:zh\/)?[^/]+\/[^/]+\/)/)
-        const prefix = match ? match[1] : item.link
-        result[prefix] = sidebarItems
-      }
+    for (const item of cat.sections.docs.items) {
+      const match = item.link.match(/^(\/(?:zh\/)?[^/]+\/[^/]+\/)/)
+      const prefix = match ? match[1] : item.link
+      result[prefix] = sidebarItems
     }
   }
   return result

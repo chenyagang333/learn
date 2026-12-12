@@ -23,7 +23,6 @@ defineProps<{
         :icon-url="card.iconUrl"
         :fallback="card.icon || card.title.slice(0, 1).toUpperCase()"
         :size="32"
-        :radius="8"
       />
       <span class="learn-info-title">
         {{ card.title }}

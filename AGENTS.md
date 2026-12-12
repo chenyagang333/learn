@@ -24,8 +24,8 @@ Always run `pnpm docs:build` after making changes to verify there are no broken 
 
 ## Internationalization (i18n)
 
-- **Default language**: English (stored in `docs/en/`, rewritten via `rewrites: { 'en/:rest*': ':rest*' }` so URLs omit `/en/`, e.g., `/cloud-native/`, `/cloud-native/sing-box/docs/`).
-- **Chinese language**: Simplified Chinese (served from `docs/zh/`, e.g., `/zh/cloud-native/`, `/zh/cloud-native/sing-box/docs/`).
+- **Default language**: English (stored in `docs/en/`, rewritten via `rewrites: { 'en/:rest*': ':rest*' }` so URLs omit `/en/`, e.g., `/cloud-native/`, `/cloud-native/sing-box/server`).
+- **Chinese language**: Simplified Chinese (served from `docs/zh/`, e.g., `/zh/cloud-native/`, `/zh/cloud-native/sing-box/server`).
 - Every new page, product module, training guide, or Q&A entry **must** have both an English version under `docs/en/` and a corresponding Chinese version under `docs/zh/`.
 - Keep navigation, sidebars, and home page cards synchronized across both `root` (English) and `zh` locales in `docs/_data/navigation.ts` and `docs/_data/home.ts`.
 
@@ -45,7 +45,7 @@ Each category contains three ordered pillars: **Documentation**, **Training**, a
 
 ## Styling Conventions
 
-- `docs/.vitepress/theme/styles.css` holds only global theme tokens, VitePress layout overrides (full-width, non-sticky header, sticky sidebars), and search backdrop styling.
+- `docs/.vitepress/theme/styles.css` holds only modular imports for theme tokens, layout overrides, and search backdrop styling.
 - Component-specific styles **must** live inside each Vue SFC's `<style scoped>` block (matching `vite/docs` conventions).
 
 ## Directory Structure
@@ -66,7 +66,7 @@ docs/
 │       ├── styles.css          # Modular CSS entry (imports styles/tokens, layout, search)
 │       ├── styles/
 │       │   ├── tokens.css      # Theme palette, layout width & sidebar width tokens
-│       │   ├── layout.css      # Header, white bordered sticky sidebar, grid & aside overrides
+│       │   ├── layout.css      # Header alignment and full-width containers
 │       │   └── search.css      # Translucent local search backdrop
 │       ├── components/
 │       │   ├── InfoCard.vue            # Shared icon + title + subtitle card (Home & Category)
@@ -82,10 +82,7 @@ docs/
 │   ├── index.md                # English home page
 │   ├── cloud-native/
 │   │   ├── index.md            # Category landing page
-│   │   └── <item>/             # Item directory ({group}/{item}/{docs|training|qa}/filename)
-│   │       ├── docs/
-│   │       ├── training/
-│   │       └── qa/
+│   │   └── <item>/             # Item directory ({group}/{item}/filename)
 │   ├── dotnet/
 │   └── vue/
 └── zh/                         # Chinese mirror of all sections
@@ -98,9 +95,9 @@ docs/
 ## Authoring Conventions
 
 - **Single Source of Truth**: `docs/_data/categories.ts` defines the canonical `categories` `const` list. Both `docs/_data/home.ts` and `docs/_data/navigation.ts` derive from it automatically.
-- **Detail Page Sidebar Navigation**: Every item detail page's sidebar in `docs/_data/navigation.ts` **must** use collapsible groups (`collapsed: false`) for `Documentation`, `Training`, and `Q&A`, while `SidebarCategoryLink.vue` renders the parent category link with its icon at the top of the sidebar.
+- **Detail Page Sidebar Navigation**: Keep the item detail sidebar flat for the current content set. `SidebarCategoryLink.vue` renders the parent category link and the active item icon/title above the page links.
 - **Styling Conventions**: Global overrides must be organized into focused files under `docs/.vitepress/theme/styles/` with clear comments; component-specific styles live in each Vue SFC's `<style scoped>`.
 - **Local Component Imports**: Import `ModuleDirectory.vue` locally via `<script setup>` in pages that need it rather than registering it globally in `theme/index.ts`.
 - **Links in Vue Components**: Always wrap internal paths with VitePress `withBase()` so links work properly regardless of `base` configuration.
-- **Links in Markdown**: Use root-relative paths without the `/learn` prefix (e.g., `/cloud-native/sing-box/docs/` or `/zh/cloud-native/sing-box/docs/`), as VitePress prepends `base` automatically.
+- **Links in Markdown**: Use root-relative paths without the `/learn` prefix (e.g., `/cloud-native/sing-box/server` or `/zh/cloud-native/sing-box/server`), as VitePress prepends `base` automatically.
 - **Security**: Never commit real server IPs, private keys, or production credentials in example configs. Use placeholders (e.g., `<YOUR_SERVER_IP>`) or clearly marked example values.

@@ -29,7 +29,6 @@ const footer = computed(() =>
                 :icon-url="item.iconUrl"
                 :fallback="item.text.slice(0, 1).toUpperCase()"
                 :size="20"
-                :radius="5"
               />
               <span>{{ item.text }}</span>
             </a>
@@ -70,7 +69,7 @@ const footer = computed(() =>
 }
 
 .learn-footer-main {
-  padding: 40px 24px 56px;
+  padding: 40px var(--learn-content-gutter) 56px;
   display: flex;
   flex-direction: column;
   gap: 40px;
@@ -78,7 +77,7 @@ const footer = computed(() =>
 
 @media (min-width: 768px) {
   .learn-footer-main {
-    padding: 56px 24px 72px;
+    padding: 56px var(--learn-content-gutter) 72px;
     flex-direction: row;
     justify-content: space-between;
   }
@@ -130,7 +129,7 @@ const footer = computed(() =>
 
 .learn-footer-bottom {
   border-top: 1px solid var(--vp-c-divider);
-  padding: 20px 24px;
+  padding: 20px var(--learn-content-gutter);
 }
 
 .learn-footer-copy {

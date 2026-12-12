@@ -7,13 +7,11 @@ const props = withDefaults(
     iconUrl?: string
     fallback?: string
     size?: number
-    radius?: number
   }>(),
   {
     iconUrl: '',
     fallback: '?',
     size: 26,
-    radius: 6,
   },
 )
 
@@ -59,7 +57,6 @@ watch(resolvedUrl, async () => {
     :style="{
       width: `${size}px`,
       height: `${size}px`,
-      borderRadius: `${radius}px`,
     }"
     aria-hidden="true"
   >

@@ -3,7 +3,7 @@
 本页面记录 **sing-box** 客户端安装、TUN 模式与 Reality 路由配置，以及连通性验证与排障方法。
 
 ::: info 前置条件
-请先完成 [服务端安装与配置](/zh/cloud-native/sing-box/docs/)，并准备好 `<YOUR_SERVER_IP>`、`<YOUR_UUID>`、`<YOUR_PUBLIC_KEY>` 与 `<YOUR_SHORT_ID>`。
+请先完成 [服务端安装与配置](/zh/cloud-native/sing-box/server)，并准备好 `<YOUR_SERVER_IP>`、`<YOUR_UUID>`、`<YOUR_PUBLIC_KEY>` 与 `<YOUR_SHORT_ID>`。
 :::
 
 ## 1. 安装客户端

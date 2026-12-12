@@ -74,12 +74,12 @@ function openSearch() {
   overflow: hidden;
   background: var(--learn-hero-bg);
   border-bottom: 1px solid var(--learn-card-border);
-  padding: 48px 24px;
+  padding: 48px var(--learn-content-gutter);
 }
 
 @media (min-width: 768px) {
   .learn-hero {
-    padding: 56px 24px;
+    padding: 56px var(--learn-content-gutter);
   }
 }
 

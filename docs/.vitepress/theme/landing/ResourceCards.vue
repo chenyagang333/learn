@@ -36,12 +36,12 @@ const categoryCards = computed(() =>
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
-  padding: 48px 24px 56px;
+  padding: 48px var(--learn-content-gutter) 56px;
 }
 
 @media (min-width: 768px) {
   .learn-section {
-    padding: 48px 24px 64px;
+    padding: 48px var(--learn-content-gutter) 64px;
   }
 }
 

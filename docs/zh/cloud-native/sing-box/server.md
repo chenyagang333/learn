@@ -138,4 +138,4 @@ docker ps --filter name=sing-box
 docker logs -f sing-box
 ```
 
-下一步：继续查看 [客户端安装与配置](/zh/cloud-native/sing-box/docs/client)。
+下一步：继续查看 [客户端安装与配置](/zh/cloud-native/sing-box/client)。

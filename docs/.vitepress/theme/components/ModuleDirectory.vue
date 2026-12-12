@@ -42,7 +42,6 @@ const activeCategory = computed(() => {
             :icon-url="activeCategory.iconUrl"
             :fallback="activeCategory.title.slice(0, 1).toUpperCase()"
             :size="42"
-            :radius="10"
           />
           <h1 class="learn-directory-title">{{ activeCategory.title }}</h1>
         </div>
@@ -73,12 +72,13 @@ const activeCategory = computed(() => {
   width: 100%;
   overflow: hidden;
   background: var(--learn-hero-bg);
-  padding: 52px 24px;
+  border-bottom: 1px solid var(--learn-card-border);
+  padding: 52px var(--learn-content-gutter);
 }
 
 @media (min-width: 768px) {
   .learn-directory-header {
-    padding: 64px 24px;
+    padding: 64px var(--learn-content-gutter);
   }
 }
 
@@ -154,7 +154,7 @@ const activeCategory = computed(() => {
 
 .learn-directory-body {
   width: 100%;
-  padding: 40px 24px 64px;
+  padding: 40px var(--learn-content-gutter) 64px;
 }
 
 .learn-directory-grid {

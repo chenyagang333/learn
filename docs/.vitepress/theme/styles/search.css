@@ -4,11 +4,6 @@
    ========================================================================== */
 
 .VPLocalSearchBox .backdrop {
-  background-color: rgba(255, 255, 255, 0.38) !important;
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
-}
-
-.dark .VPLocalSearchBox .backdrop {
-  background-color: rgba(0, 0, 0, 0.38) !important;
 }
