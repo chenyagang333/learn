@@ -1,0 +1,3482 @@
+# 项目文件汇总
+# 生成时间: 2026-12-12T06:06:35.288Z
+# 根目录: D:\A\a-code\learn
+# gitignore 规则数: 3
+# 文件总数: 45
+
+================================================================================
+FILE: .github/workflows/deploy.yml
+================================================================================
+# 构建 VitePress 站点并将其部署到 GitHub Pages 的示例工作流程
+#
+name: Deploy VitePress site to Pages 
+
+on:
+  # 在针对 `main` 分支的推送上运行。如果你
+  # 使用 `master` 分支作为默认分支，请将其更改为 `master`
+  push:
+    branches: [main]
+
+  # 允许你从 Actions 选项卡手动运行此工作流程
+  workflow_dispatch:
+
+# 设置 GITHUB_TOKEN 的权限，以允许部署到 GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 只允许同时进行一次部署，跳过正在运行和最新队列之间的运行队列
+# 但是，不要取消正在进行的运行，因为我们希望允许这些生产部署完成
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # 构建工作
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # 如果未启用 lastUpdated，则不需要
+      - uses: pnpm/action-setup@v4 # 如果使用 pnpm，请取消此区域注释
+        with:
+          version: 9
+      # - uses: oven-sh/setup-bun@v1 # 如果使用 Bun，请取消注释
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm # 或 pnpm / yarn
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+      - name: Install dependencies
+        run: pnpm install # 或 pnpm install / yarn install / bun install
+      - name: Build with VitePress
+        run: pnpm docs:build # 或 pnpm docs:build / yarn docs:build / bun run docs:build
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/.vitepress/dist
+
+  # 部署工作
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    runs-on: ubuntu-latest
+    name: Deploy
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+
+================================================================================
+FILE: .gitignore
+================================================================================
+node_modules
+docs/.vitepress/cache
+docs/.vitepress/dist
+
+
+
+================================================================================
+FILE: AGENTS.md
+================================================================================
+# AGENTS.md
+
+This file provides guidance for AI coding assistants working in the `Learn` repository.
+
+## Project Purpose
+
+`Learn` is a knowledge base and product documentation portal built with **VitePress**. It organizes content into three primary pillars:
+
+1. **Documentation (`/docs/`)**: Product guides, architecture notes, and hands-on deployment records (e.g., `sing-box`).
+2. **Training (`/training/`)**: Structured training courses, workshops, and labs.
+3. **Q&A (`/qa/`)**: Frequently asked questions, troubleshooting guides, and solutions.
+
+## Tech Stack & Commands
+
+- **Framework**: VitePress (`vitepress` v2 alpha) with TypeScript (`docs/tsconfig.json`, ESM `"type": "module"`)
+- **Plugins**: `vitepress-plugin-llms`
+- **Package Manager**: `pnpm`
+- **Base Path**: `/learn/` (configured in `docs/.vitepress/config.ts` for GitHub Pages)
+- **Local Dev**: `pnpm docs:dev`
+- **Production Build**: `pnpm docs:build`
+- **Preview Build**: `pnpm docs:preview`
+
+Always run `pnpm docs:build` after making changes to verify there are no broken links, invalid frontmatter, or build errors.
+
+## Internationalization (i18n)
+
+- **Default language**: English (stored in `docs/en/`, rewritten via `rewrites: { 'en/:rest*': ':rest*' }` so URLs omit `/en/`, e.g., `/docs/sing-box/`, `/cloud-native/`).
+- **Chinese language**: Simplified Chinese (served from `docs/zh/`, e.g., `/zh/docs/sing-box/`, `/zh/cloud-native/`).
+- Every new page, product module, training guide, or Q&A entry **must** have both an English version under `docs/en/` and a corresponding Chinese version under `docs/zh/`.
+- Keep navigation, sidebars, and home page cards synchronized across both `root` (English) and `zh` locales in `docs/_data/navigation.ts` and `docs/_data/home.ts`.
+
+## Category-First Architecture
+
+Top-level navigation, home page cards, and group pages are organized directly by technology category in `docs/_data/categories.ts`:
+
+1. **Cloud Native / 云原生** (`/cloud-native/`, `/zh/cloud-native/`)
+2. **.NET** (`/dotnet/`, `/zh/dotnet/`)
+3. **Vue** (`/vue/`, `/zh/vue/`)
+
+Each category contains three ordered pillars: **Documentation**, **Training**, and **Q&A**.
+
+- `docs/_data/categories.ts` is the single `const` source of truth for categories, icons, main product `products`, and detail `sections`.
+- **Home & Category Pages**: Both the home page (`ResourceCards.vue`) and category landing pages (`ModuleDirectory.vue`) reuse `InfoCard.vue` (icon + title + subtitle, shadow-only without borders, title underline on hover). Category pages display main product items only (`products`).
+- **Detail Page Sidebar**: Every item detail page's sidebar renders the parent category link (`SidebarCategoryLink.vue` with category icon and enlarged bold label, without arrow characters) above collapsible `Documentation`, `Training`, and `Q&A` groups (`collapsed: false`).
+
+## Styling Conventions
+
+- `docs/.vitepress/theme/styles.css` holds only global theme tokens, VitePress layout overrides (full-width, non-sticky header, sticky sidebars), and search backdrop styling.
+- Component-specific styles **must** live inside each Vue SFC's `<style scoped>` block (matching `vite/docs` conventions).
+
+## Directory Structure
+
+```text
+docs/
+├── tsconfig.json               # Strict TypeScript config for docs & theme
+├── _data/
+│   ├── categories.ts           # Single source of truth for categories, icons, and items
+│   ├── home.ts                 # Bilingual hero, footer, and derived category cards
+│   └── navigation.ts           # Bilingual category nav & detail sidebars (derived)
+├── public/
+│   └── logo.webp               # Site logo & favicon
+├── .vitepress/
+│   ├── config.ts               # Site config, cleanUrls, sitemap, plugins, locales
+│   └── theme/
+│       ├── index.ts            # Custom theme entry (mounts SidebarCategoryLink & global Footer)
+│       ├── styles.css          # Modular CSS entry (imports styles/tokens, layout, search)
+│       ├── styles/
+│       │   ├── tokens.css      # Theme palette, layout width & sidebar width tokens
+│       │   ├── layout.css      # Header, white bordered sticky sidebar, grid & aside overrides
+│       │   └── search.css      # Translucent local search backdrop
+│       ├── components/
+│       │   ├── InfoCard.vue            # Shared icon + title + subtitle card (Home & Category)
+│       │   ├── LazyIcon.vue            # Lazy-loaded icon with pulse placeholder & fallback
+│       │   ├── ModuleDirectory.vue     # Category page with ambient frosted-glass icon header
+│       │   └── SidebarCategoryLink.vue # Enlarged category link at top of detail sidebar
+│       └── landing/            # Modular home page components
+│           ├── Layout.vue
+│           ├── Hero.vue
+│           ├── ResourceCards.vue
+│           └── Footer.vue      # Global footer (Resources with official links + Social)
+├── en/                         # English content (rewritten to / via config.ts rewrites)
+│   ├── index.md                # English home page
+│   ├── cloud-native/           # Category landing page
+│   ├── dotnet/
+│   ├── vue/
+│   ├── docs/                   # Product docs & learning records (EN)
+│   ├── training/               # Training & Labs (EN)
+│   └── qa/                     # Q&A (EN)
+└── zh/                         # Chinese mirror of all sections
+    ├── index.md
+    ├── cloud-native/
+    ├── dotnet/
+    ├── vue/
+    ├── docs/
+    ├── training/
+    └── qa/
+```
+
+## Authoring Conventions
+
+- **Single Source of Truth**: `docs/_data/categories.ts` defines the canonical `categories` `const` list. Both `docs/_data/home.ts` and `docs/_data/navigation.ts` derive from it automatically.
+- **Detail Page Sidebar Navigation**: Every item detail page's sidebar in `docs/_data/navigation.ts` **must** use collapsible groups (`collapsed: false`) for `Documentation`, `Training`, and `Q&A`, while `SidebarCategoryLink.vue` renders the parent category link with its icon at the top of the sidebar.
+- **Styling Conventions**: Global overrides must be organized into focused files under `docs/.vitepress/theme/styles/` with clear comments; component-specific styles live in each Vue SFC's `<style scoped>`.
+- **Local Component Imports**: Import `ModuleDirectory.vue` locally via `<script setup>` in pages that need it rather than registering it globally in `theme/index.ts`.
+- **Links in Vue Components**: Always wrap internal paths with VitePress `withBase()` so links work properly under `base: '/learn/'`.
+- **Links in Markdown**: Use root-relative paths without the `/learn` prefix (e.g., `/docs/sing-box/` or `/zh/docs/sing-box/`), as VitePress prepends `base` automatically.
+- **Security**: Never commit real server IPs, private keys, or production credentials in example configs. Use placeholders (e.g., `<YOUR_SERVER_IP>`) or clearly marked example values.
+
+
+================================================================================
+FILE: collect-files.cjs
+================================================================================
+#!/usr/bin/env node
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+// ============ 配置 ============
+const OUTPUT_FILE = 'collected-files.txt';
+const ROOT_DIR = process.cwd();
+const MAX_FILE_SIZE = 1024 * 1024; // 单文件 1MB 上限，超过跳过（防止读取超大文件卡死）
+
+// 始终跳过的目录
+const SKIP_DIRS = new Set([
+  'node_modules', '.git', 'dist', 'build', '.next', 'coverage', '.cache',
+  'bin', 'obj', '.vs', '.idea' // 常见的编译/IDE缓存目录
+]);
+
+// 始终跳过的文件名（按 basename 精确匹配）
+const SKIP_FILES = new Set([
+  'pnpm-lock.yaml',
+  'package-lock.json',
+  'yarn.lock',
+  'collected-files.txt',
+]);
+
+// 排除常见的二进制/媒体文件扩展名（避免读成乱码导致输出文件爆掉或不可读）
+// 如果你连图片、压缩包等也想强行当文本读，清空这个 Set 即可
+const BINARY_EXTENSIONS = new Set([
+  '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.svg', '.pdf',
+  '.zip', '.tar', '.gz', '.7z', '.rar',
+  '.exe', '.dll', '.so', '.dylib', '.bin', '.pdb', '.class', '.pyc',
+  '.mp3', '.mp4', '.wav', '.avi', '.mov', '.woff', '.woff2', '.ttf', '.eot'
+]);
+
+// ============ .gitignore 解析 ============
+
+/**
+ * 把一行 .gitignore 规则转成 { regex, negate }
+ */
+function parseGitignoreLine(rawLine) {
+  let line = rawLine.replace(/(?<!\\)\s+$/, '');
+  if (!line || line.startsWith('#')) return null;
+
+  let negate = false;
+  if (line.startsWith('!')) {
+    negate = true;
+    line = line.slice(1);
+  }
+  if (line.startsWith('\\#') || line.startsWith('\\!')) line = line.slice(1);
+
+  let dirOnly = false;
+  if (line.endsWith('/')) {
+    dirOnly = true;
+    line = line.slice(0, -1);
+  }
+  if (!line) return null;
+
+  const anchored = line.includes('/');
+  const regexStr = globToRegex(line, anchored);
+  return {
+    regex: new RegExp(regexStr),
+    negate,
+    dirOnly,
+    source: rawLine,
+  };
+}
+
+function globToRegex(glob, anchored) {
+  let out = '';
+  let i = 0;
+  const n = glob.length;
+
+  while (i < n) {
+    const c = glob[i];
+    if (c === '*') {
+      if (glob[i + 1] === '*') {
+        const prevIsSlash = i === 0 || glob[i - 1] === '/';
+        const nextIsSlash = glob[i + 2] === '/';
+        if (prevIsSlash && nextIsSlash) {
+          out += '(?:.*/)?';
+          i += 3;
+          continue;
+        } else {
+          out += '.*';
+          i += 2;
+          continue;
+        }
+      }
+      out += '[^/]*';
+      i++;
+      continue;
+    }
+
+    if (c === '?') {
+      out += '[^/]';
+      i++;
+      continue;
+    }
+
+    if (c === '[') {
+      let j = i + 1;
+      if (glob[j] === '!' || glob[j] === '^') j++;
+      if (glob[j] === ']') j++;
+      while (j < n && glob[j] !== ']') j++;
+      if (j >= n) {
+        out += '\\[';
+        i++;
+        continue;
+      }
+      let cls = glob.slice(i + 1, j);
+      if (cls.startsWith('!')) cls = '^' + cls.slice(1);
+      out += '[' + cls.replace(/\\/g, '\\\\') + ']';
+      i = j + 1;
+      continue;
+    }
+
+    out += escapeRegexChar(c);
+    i++;
+  }
+
+  if (anchored) {
+    return '^' + out + '$';
+  }
+  return '(?:^|/)' + out + '$';
+}
+
+function escapeRegexChar(c) {
+  return /[.+^${}()|[\]\\]/.test(c) ? '\\' + c : c;
+}
+
+// ============ 匹配判断 ============
+
+function isIgnored(rules, relPath, isDir) {
+  let ignored = false;
+  for (const rule of rules) {
+    if (rule.dirOnly && !isDir) continue;
+    if (rule.regex.test(relPath)) {
+      ignored = !rule.negate;
+    }
+  }
+  return ignored;
+}
+
+function loadGitignoreRules() {
+  const gitignorePath = path.join(ROOT_DIR, '.gitignore');
+  if (!fs.existsSync(gitignorePath)) return [];
+  const lines = fs.readFileSync(gitignorePath, 'utf8').split(/\r?\n/);
+  const rules = [];
+  for (const line of lines) {
+    const r = parseGitignoreLine(line);
+    if (r) rules.push(r);
+  }
+  return rules;
+}
+
+// ============ 文件遍历 ============
+
+function walk(dir, rules, results) {
+  let entries;
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch (e) {
+    console.warn(`无法读取目录: ${dir} (${e.message})`);
+    return;
+  }
+
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name);
+    const relPath = path.relative(ROOT_DIR, fullPath).split(path.sep).join('/');
+
+    // 1. 目录过滤
+    if (entry.isDirectory()) {
+      if (SKIP_DIRS.has(entry.name)) continue;
+      if (isIgnored(rules, relPath, true)) continue;
+      walk(fullPath, rules, results);
+      continue;
+    }
+
+    // 2. 文件过滤
+    if (!entry.isFile()) continue;
+    if (isIgnored(rules, relPath, false)) continue;
+    
+    // 跳过自定义排除的文件名
+    if (SKIP_FILES.has(entry.name)) continue;
+    
+    // 跳过二进制文件（防乱码）
+    const ext = path.extname(entry.name).toLowerCase();
+    if (BINARY_EXTENSIONS.has(ext)) continue;
+
+    // 跳过输出文件自身
+    if (relPath === OUTPUT_FILE) continue;
+
+    // 3. 文件大小限制
+    let stat;
+    try {
+      stat = fs.statSync(fullPath);
+    } catch {
+      continue;
+    }
+    if (stat.size > MAX_FILE_SIZE) {
+      console.warn(`跳过大文件: ${relPath} (${(stat.size / 1024).toFixed(1)} KB)`);
+      continue;
+    }
+
+    // 4. 读取并收集
+    try {
+      const content = fs.readFileSync(fullPath, 'utf8');
+      results.push({ relPath, content });
+    } catch (e) {
+      console.warn(`跳过无法读取的文件: ${relPath} (${e.message})`);
+    }
+  }
+}
+
+// ============ 主流程 ============
+
+function main() {
+  const rules = loadGitignoreRules();
+  const results = [];
+  walk(ROOT_DIR, rules, results);
+
+  const out = [];
+  out.push('# 项目文件汇总');
+  out.push(`# 生成时间: ${new Date().toISOString()}`);
+  out.push(`# 根目录: ${ROOT_DIR}`);
+  out.push(`# gitignore 规则数: ${rules.length}`);
+  out.push(`# 文件总数: ${results.length}`);
+  out.push('');
+
+  for (const { relPath, content } of results) {
+    out.push('='.repeat(80));
+    out.push(`FILE: ${relPath}`);
+    out.push('='.repeat(80));
+    out.push(content);
+    if (!content.endsWith('\n')) out.push('');
+    out.push('');
+  }
+
+  fs.writeFileSync(path.join(ROOT_DIR, OUTPUT_FILE), out.join('\n'), 'utf8');
+  console.log(`✅ 已收集 ${results.length} 个文件 → ${OUTPUT_FILE}`);
+}
+
+main();
+
+
+================================================================================
+FILE: docs/.vitepress/config.ts
+================================================================================
+import { defineConfig } from 'vitepress'
+import llmstxt from 'vitepress-plugin-llms'
+import { enNav, enSidebar, zhNav, zhSidebar } from '../_data/navigation.ts'
+
+const ogTitle = 'Learn'
+const ogDescription =
+  'Product documentation, hands-on deployment notes, training, and Q&A'
+const ogUrl = 'https://chenyagang333.github.io/learn'
+
+export default defineConfig({
+  title: 'Learn',
+  description: ogDescription,
+  base: '/learn/',
+  cleanUrls: true,
+  rewrites: {
+    'en/:rest*': ':rest*',
+  },
+
+  sitemap: {
+    hostname: `${ogUrl}/`,
+  },
+
+  head: [
+    ['link', { rel: 'icon', type: 'image/webp', href: '/learn/logo.webp' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:title', content: ogTitle }],
+    ['meta', { property: 'og:url', content: ogUrl }],
+    ['meta', { property: 'og:description', content: ogDescription }],
+    ['meta', { property: 'og:site_name', content: 'Learn' }],
+    ['meta', { name: 'theme-color', content: '#6b1eb9' }],
+  ],
+
+  themeConfig: {
+    logo: '/logo.webp',
+    editLink: {
+      pattern: 'https://github.com/chenyagang333/learn/edit/main/docs/:path',
+      text: 'Suggest changes to this page',
+    },
+    search: {
+      provider: 'local',
+      options: {
+        locales: {
+          root: {
+            translations: {
+              button: {
+                buttonText: 'Search',
+                buttonAriaLabel: 'Search',
+              },
+            },
+          },
+          zh: {
+            translations: {
+              button: {
+                buttonText: '搜索',
+                buttonAriaLabel: '搜索文档',
+              },
+              modal: {
+                displayDetails: '显示详细列表',
+                resetButtonTitle: '重置搜索',
+                backButtonTitle: '关闭搜索',
+                noResultsText: '没有找到相关结果',
+                footer: {
+                  selectText: '选择',
+                  selectKeyAriaLabel: '输入',
+                  navigateText: '切换',
+                  navigateUpKeyAriaLabel: '上方向键',
+                  navigateDownKeyAriaLabel: '下方向键',
+                  closeText: '关闭',
+                  closeKeyAriaLabel: 'esc',
+                },
+              },
+            },
+          },
+        },
+        miniSearch: {
+          searchOptions: {
+            boostDocument(page) {
+              if (page.startsWith('/docs/') || page.startsWith('/zh/docs/'))
+                return 2
+              if (
+                page.startsWith('/training/') ||
+                page.startsWith('/zh/training/')
+              )
+                return 1.5
+              if (page.startsWith('/qa/') || page.startsWith('/zh/qa/'))
+                return 1.2
+              return 1
+            },
+          },
+        },
+      },
+    },
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/chenyagang333/learn' },
+    ],
+    outline: {
+      level: [2, 3],
+    },
+  },
+
+  locales: {
+    root: {
+      label: 'English',
+      lang: 'en-US',
+      themeConfig: {
+        nav: enNav,
+        sidebar: enSidebar,
+      },
+    },
+    zh: {
+      label: '简体中文',
+      lang: 'zh-CN',
+      link: '/zh/',
+      title: 'Learn',
+      description: '产品文档、技术学习记录、培训与常见问题',
+      themeConfig: {
+        nav: zhNav,
+        sidebar: zhSidebar,
+        editLink: {
+          pattern: 'https://github.com/chenyagang333/learn/edit/main/docs/:path',
+          text: '在 GitHub 上编辑此页',
+        },
+        outline: {
+          level: [2, 3],
+          label: '页面导航',
+        },
+        docFooter: {
+          prev: '上一页',
+          next: '下一页',
+        },
+        lastUpdated: {
+          text: '最后更新于',
+        },
+        returnToTopLabel: '回到顶部',
+        sidebarMenuLabel: '菜单',
+        darkModeSwitchLabel: '主题',
+      },
+    },
+  },
+
+  transformHead(ctx) {
+    const pagePath = ctx.page
+      .replace(/(^|\/)index\.md$/, '$1')
+      .replace(/\.md$/, '')
+
+    if (pagePath !== '404') {
+      const canonicalUrl = pagePath ? `${ogUrl}/${pagePath}` : `${ogUrl}/`
+      ctx.head.push(
+        ['link', { rel: 'canonical', href: canonicalUrl }],
+        ['meta', { property: 'og:title', content: ctx.pageData.title }],
+      )
+    }
+  },
+
+  vite: {
+    plugins: [
+      llmstxt({
+        ignoreFiles: ['en/index.md', 'zh/index.md'],
+        description: ogDescription,
+      }),
+    ],
+  },
+})
+
+
+================================================================================
+FILE: docs/.vitepress/theme/components/InfoCard.vue
+================================================================================
+<script setup lang="ts">
+import { withBase } from 'vitepress'
+import LazyIcon from './LazyIcon.vue'
+
+export interface InfoCardData {
+  icon?: string
+  iconUrl?: string
+  title: string
+  subtitle: string
+  link: string
+}
+
+defineProps<{
+  card: InfoCardData
+}>()
+</script>
+
+<template>
+  <a :href="withBase(card.link)" class="learn-info-card">
+    <div class="learn-info-head">
+      <LazyIcon
+        v-if="card.iconUrl || card.icon"
+        :icon-url="card.iconUrl"
+        :fallback="card.icon || card.title.slice(0, 1).toUpperCase()"
+        :size="32"
+        :radius="8"
+      />
+      <span class="learn-info-title">
+        {{ card.title }}
+      </span>
+    </div>
+    <p class="learn-info-subtitle">{{ card.subtitle }}</p>
+  </a>
+</template>
+
+<style scoped>
+.learn-info-card {
+  background: var(--learn-card-bg);
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+:global(.dark) .learn-info-card {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--learn-card-border);
+}
+
+.learn-info-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.learn-info-title {
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--vp-c-brand-1);
+}
+
+.learn-info-card:hover .learn-info-title {
+  text-decoration: underline;
+}
+
+.learn-info-subtitle {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--vp-c-text-2);
+}
+</style>
+
+
+================================================================================
+FILE: docs/.vitepress/theme/components/LazyIcon.vue
+================================================================================
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { withBase } from 'vitepress'
+
+const props = withDefaults(
+  defineProps<{
+    iconUrl?: string
+    fallback?: string
+    size?: number
+    radius?: number
+  }>(),
+  {
+    iconUrl: '',
+    fallback: '?',
+    size: 26,
+    radius: 6,
+  },
+)
+
+const loaded = ref(false)
+const failed = ref(false)
+
+const resolvedUrl = computed(() => {
+  if (!props.iconUrl) return ''
+  return props.iconUrl.startsWith('/')
+    ? withBase(props.iconUrl)
+    : props.iconUrl
+})
+
+watch(resolvedUrl, () => {
+  loaded.value = false
+  failed.value = false
+})
+</script>
+
+<template>
+  <span
+    class="learn-lazy-icon"
+    :class="{
+      'is-placeholder': !resolvedUrl || !loaded || failed,
+      'is-loading': resolvedUrl && !loaded && !failed,
+    }"
+    :style="{
+      width: `${size}px`,
+      height: `${size}px`,
+      borderRadius: `${radius}px`,
+    }"
+    aria-hidden="true"
+  >
+    <span v-if="!resolvedUrl || !loaded || failed" class="learn-lazy-fallback">
+      {{ fallback }}
+    </span>
+    <img
+      v-if="resolvedUrl && !failed"
+      :src="resolvedUrl"
+      alt=""
+      :width="size"
+      :height="size"
+      loading="lazy"
+      decoding="async"
+      class="learn-lazy-img"
+      :class="{ 'is-visible': loaded }"
+      @load="loaded = true"
+      @error="failed = true"
+    />
+  </span>
+</template>
+
+<style scoped>
+.learn-lazy-icon {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--vp-c-brand-1);
+  overflow: hidden;
+}
+
+.learn-lazy-icon.is-placeholder {
+  background: var(--vp-c-brand-soft);
+}
+
+.learn-lazy-icon.is-loading {
+  animation: learn-lazy-pulse 1.4s ease-in-out infinite;
+}
+
+.learn-lazy-fallback {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.learn-lazy-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.learn-lazy-img.is-visible {
+  opacity: 1;
+}
+
+@keyframes learn-lazy-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+</style>
+
+
+================================================================================
+FILE: docs/.vitepress/theme/components/ModuleDirectory.vue
+================================================================================
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useData } from 'vitepress'
+import { categories, type CategoryKey } from '../../../_data/categories'
+import InfoCard from './InfoCard.vue'
+import LazyIcon from './LazyIcon.vue'
+
+const props = defineProps<{
+  category: CategoryKey
+}>()
+
+const { lang } = useData()
+
+const activeCategory = computed(() => {
+  const list = lang.value.startsWith('zh') ? categories.zh : categories.en
+  return list.find((c) => c.id === props.category) ?? list[0]
+})
+
+const bgLoaded = ref(false)
+const bgFailed = ref(false)
+
+watch(
+  () => activeCategory.value.iconUrl,
+  () => {
+    bgLoaded.value = false
+    bgFailed.value = false
+  },
+)
+</script>
+
+<template>
+  <div class="learn-directory">
+    <header class="learn-directory-header">
+      <div
+        v-if="activeCategory.iconUrl && !bgFailed"
+        class="learn-header-ambient"
+        :class="{ 'is-ready': bgLoaded }"
+        aria-hidden="true"
+      >
+        <img
+          :src="activeCategory.iconUrl"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          class="learn-header-ambient-img"
+          @load="bgLoaded = true"
+          @error="bgFailed = true"
+        />
+        <div class="learn-header-ambient-scrim" />
+      </div>
+
+      <div class="learn-directory-header-inner">
+        <div class="learn-directory-title-row">
+          <LazyIcon
+            :icon-url="activeCategory.iconUrl"
+            :fallback="activeCategory.title.slice(0, 1).toUpperCase()"
+            :size="42"
+            :radius="10"
+          />
+          <h1 class="learn-directory-title">{{ activeCategory.title }}</h1>
+        </div>
+        <p class="learn-directory-desc">{{ activeCategory.description }}</p>
+      </div>
+    </header>
+
+    <div class="learn-directory-body">
+      <div v-if="activeCategory.products.length" class="learn-directory-grid">
+        <InfoCard
+          v-for="item in activeCategory.products"
+          :key="item.link"
+          :card="item"
+        />
+      </div>
+      <p v-else class="learn-directory-empty">{{ activeCategory.emptyText }}</p>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.learn-directory {
+  width: 100%;
+}
+
+.learn-directory-header {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--learn-hero-bg);
+  padding: 52px 24px;
+}
+
+@media (min-width: 768px) {
+  .learn-directory-header {
+    padding: 64px 24px;
+  }
+}
+
+.learn-header-ambient {
+  position: absolute;
+  inset: -40px;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.learn-header-ambient.is-ready {
+  opacity: 1;
+}
+
+.learn-header-ambient-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(56px) saturate(1.9) contrast(1.08);
+  transform: scale(1.35);
+  opacity: 0.42;
+}
+
+:global(.dark) .learn-header-ambient-img {
+  opacity: 0.25;
+}
+
+.learn-header-ambient-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(255, 255, 255, 0.72) 72%,
+    var(--vp-c-bg) 100%
+  );
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+:global(.dark) .learn-header-ambient-scrim {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--vp-c-bg) 100%
+  );
+}
+
+.learn-directory-header-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.learn-directory-title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.learn-directory-title {
+  margin: 0;
+  font-size: clamp(2rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--vp-c-text-1);
+}
+
+.learn-directory-desc {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--vp-c-text-2);
+  max-width: 680px;
+}
+
+.learn-directory-body {
+  width: 100%;
+  padding: 40px 24px 64px;
+}
+
+.learn-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 960px) {
+  .learn-directory-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.learn-directory-empty {
+  margin: 0;
+  color: var(--vp-c-text-3);
+  font-size: 0.95rem;
+}
+</style>
+
+
+================================================================================
+FILE: docs/.vitepress/theme/components/SidebarCategoryLink.vue
+================================================================================
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useData, useRoute, withBase } from 'vitepress'
+import { categories } from '../../../_data/categories'
+import LazyIcon from './LazyIcon.vue'
+
+const { lang } = useData()
+const route = useRoute()
+
+const activeCategory = computed(() => {
+  const isZh = lang.value.startsWith('zh')
+  const list = isZh ? categories.zh : categories.en
+  const currentPath = route.path
+
+  for (const cat of list) {
+    for (const key of ['docs', 'training', 'qa'] as const) {
+      const matched = cat.sections[key].items.some((item) => {
+        const full = withBase(item.link)
+        return (
+          currentPath === full ||
+          currentPath === full.replace(/\/$/, '') ||
+          currentPath === `${full}.html`
+        )
+      })
+      if (matched) return cat
+    }
+  }
+  return null
+})
+</script>
+
+<template>
+  <div v-if="activeCategory" class="learn-sidebar-category">
+    <a :href="withBase(activeCategory.link)" class="learn-sidebar-category-link">
+      <LazyIcon
+        :icon-url="activeCategory.iconUrl"
+        :fallback="activeCategory.title.slice(0, 1).toUpperCase()"
+        :size="24"
+        :radius="6"
+      />
+      <span class="learn-sidebar-category-text">{{ activeCategory.title }}</span>
+    </a>
+  </div>
+</template>
+
+<style scoped>
+.learn-sidebar-category {
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.learn-sidebar-category-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  margin: 0 -8px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--vp-c-text-1);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.learn-sidebar-category-link:hover {
+  background-color: var(--vp-c-default-soft);
+  color: var(--vp-c-brand-1);
+}
+
+.learn-sidebar-category-text {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+</style>
+
+
+================================================================================
+FILE: docs/.vitepress/theme/index.ts
+================================================================================
+import DefaultTheme from 'vitepress/theme'
+import type { Theme } from 'vitepress'
+import { h } from 'vue'
+import SidebarCategoryLink from './components/SidebarCategoryLink.vue'
+import Footer from './landing/Footer.vue'
+import './styles.css'
+
+export default {
+  extends: DefaultTheme,
+  Layout() {
+    return h(DefaultTheme.Layout, null, {
+      'sidebar-nav-before': () => h(SidebarCategoryLink),
+      'layout-bottom': () => h(Footer),
+    })
+  },
+} satisfies Theme
+
+
+================================================================================
+FILE: docs/.vitepress/theme/landing/Footer.vue
+================================================================================
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useData } from 'vitepress'
+import { Icon } from '@iconify/vue'
+import { homeContent } from '../../../_data/home'
+import LazyIcon from '../components/LazyIcon.vue'
+
+const { lang } = useData()
+
+const footer = computed(() =>
+  lang.value.startsWith('zh') ? homeContent.zh.footer : homeContent.en.footer,
+)
+</script>
+
+<template>
+  <footer class="learn-footer">
+    <div class="learn-footer-main">
+      <div class="learn-footer-col">
+        <p class="learn-footer-heading">{{ footer.resourcesTitle }}</p>
+        <ul class="learn-footer-list">
+          <li v-for="item in footer.resources" :key="item.link">
+            <a
+              :href="item.link"
+              class="learn-footer-link learn-footer-resource"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <LazyIcon
+                :icon-url="item.iconUrl"
+                :fallback="item.text.slice(0, 1).toUpperCase()"
+                :size="20"
+                :radius="5"
+              />
+              <span>{{ item.text }}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="learn-footer-col">
+        <p class="learn-footer-heading">{{ footer.socialTitle }}</p>
+        <ul class="learn-footer-list">
+          <li>
+            <a
+              href="https://github.com/chenyagang333/learn"
+              class="learn-footer-link learn-footer-social"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon icon="simple-icons:github" class="learn-footer-gh-icon" aria-label="GitHub" />
+              <span>GitHub</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="learn-footer-bottom">
+      <p class="learn-footer-copy">{{ footer.copyright }}</p>
+    </div>
+  </footer>
+</template>
+
+<style scoped>
+.learn-footer {
+  position: relative;
+  z-index: 20;
+  border-top: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+}
+
+.learn-footer-main {
+  padding: 40px 24px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+@media (min-width: 768px) {
+  .learn-footer-main {
+    padding: 56px 24px 72px;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+.learn-footer-heading {
+  margin: 0 0 20px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--vp-font-family-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--vp-c-text-2);
+}
+
+.learn-footer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.learn-footer-link {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.learn-footer-link:hover {
+  color: var(--learn-accent);
+}
+
+.learn-footer-resource,
+.learn-footer-social {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.learn-footer-gh-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+}
+
+.learn-footer-bottom {
+  border-top: 1px solid var(--vp-c-divider);
+  padding: 20px 24px;
+}
+
+.learn-footer-copy {
+  margin: 0;
+  font-size: 14px;
+  color: var(--vp-c-text-2);
+}
+</style>
+
+
+================================================================================
+FILE: docs/.vitepress/theme/landing/Hero.vue
+================================================================================
+<script setup lang="ts">
+import { ref } from 'vue'
+import { withBase } from 'vitepress'
+import type { HomeLocaleContent } from '../../../_data/home'
+
+defineProps<{
+  content: HomeLocaleContent
+}>()
+
+const searchQuery = ref('')
+const bgLoaded = ref(false)
+
+function openSearch() {
+  const btn = document.querySelector<HTMLButtonElement>('.VPNavBarSearch button')
+  if (!btn) return
+  btn.click()
+
+  const query = searchQuery.value.trim()
+  if (!query) return
+
+  let attempts = 0
+  const fillInput = () => {
+    const input = document.querySelector<HTMLInputElement>('#localsearch-input')
+    if (input) {
+      input.value = query
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      input.focus()
+    } else if (attempts < 15) {
+      attempts += 1
+      requestAnimationFrame(fillInput)
+    }
+  }
+  requestAnimationFrame(fillInput)
+}
+</script>
+
+<template>
+  <section class="learn-hero">
+    <div class="learn-hero-ambient" :class="{ 'is-ready': bgLoaded }" aria-hidden="true">
+      <img
+        :src="withBase('/logo.webp')"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        class="learn-hero-ambient-img"
+        @load="bgLoaded = true"
+      />
+      <div class="learn-hero-ambient-scrim" />
+    </div>
+
+    <div class="learn-hero-inner">
+      <h1 class="learn-hero-title">{{ content.heroTitle }}</h1>
+      <p class="learn-hero-subtitle">{{ content.heroSubtitle }}</p>
+      <form class="learn-search-form" @submit.prevent="openSearch">
+        <div class="learn-search-input-wrap">
+          <input
+            v-model="searchQuery"
+            type="search"
+            class="learn-search-input"
+            :placeholder="content.searchPlaceholder"
+            :aria-label="content.searchPlaceholder"
+          />
+        </div>
+        <button type="submit" class="learn-primary-btn">
+          <span class="vpi-search" aria-hidden="true" />
+          <span>{{ content.searchButton }}</span>
+        </button>
+      </form>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.learn-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--learn-hero-bg);
+  border-bottom: 1px solid var(--learn-card-border);
+  padding: 48px 24px;
+}
+
+@media (min-width: 768px) {
+  .learn-hero {
+    padding: 56px 24px;
+  }
+}
+
+.learn-hero-ambient {
+  position: absolute;
+  inset: -40px;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.learn-hero-ambient.is-ready {
+  opacity: 1;
+}
+
+.learn-hero-ambient-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(60px) saturate(1.8);
+  transform: scale(1.3);
+  opacity: 0.34;
+}
+
+:global(.dark) .learn-hero-ambient-img {
+  opacity: 0.22;
+}
+
+.learn-hero-ambient-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.7) 75%,
+    var(--vp-c-bg) 100%
+  );
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+:global(.dark) .learn-hero-ambient-scrim {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--vp-c-bg) 100%
+  );
+}
+
+.learn-hero-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.learn-hero-title {
+  margin: 0 0 14px;
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  line-height: 1.15;
+  font-weight: 700;
+  background: var(--learn-hero-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.learn-hero-subtitle {
+  margin: 0 0 24px;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--vp-c-text-2);
+  max-width: 680px;
+}
+
+.learn-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  max-width: 780px;
+}
+
+.learn-search-input-wrap {
+  flex: 1 1 520px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  height: 44px;
+  border-radius: 4px;
+  border: 1px solid var(--learn-card-border);
+  background: var(--vp-c-bg);
+}
+
+.learn-search-input-wrap:focus-within {
+  box-shadow: inset 0 -2px 0 0 var(--learn-accent);
+}
+
+.learn-search-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--vp-c-text-1);
+  font-size: 0.95rem;
+}
+
+.learn-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 4px;
+  background: var(--learn-accent);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.learn-primary-btn:hover {
+  background: var(--learn-accent-hover);
+  color: #ffffff;
+}
+</style>
+
+
+================================================================================
+FILE: docs/.vitepress/theme/landing/Layout.vue
+================================================================================
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useData } from 'vitepress'
+import { homeContent } from '../../../_data/home'
+import Hero from './Hero.vue'
+import ResourceCards from './ResourceCards.vue'
+
+const { lang } = useData()
+
+const content = computed(() =>
+  lang.value.startsWith('zh') ? homeContent.zh : homeContent.en,
+)
+</script>
+
+<template>
+  <div class="learn-home">
+    <Hero :content="content" />
+    <ResourceCards
+      :heading="content.sectionHeading"
+      :categories="content.categories"
+    />
+  </div>
+</template>
+
+
+================================================================================
+FILE: docs/.vitepress/theme/landing/ResourceCards.vue
+================================================================================
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { CategoryDefinition } from '../../../_data/categories'
+import InfoCard from '../components/InfoCard.vue'
+
+const props = defineProps<{
+  heading: string
+  categories: CategoryDefinition[]
+}>()
+
+const categoryCards = computed(() =>
+  props.categories.map((cat) => ({
+    iconUrl: cat.iconUrl,
+    title: cat.title,
+    subtitle: cat.description,
+    link: cat.link,
+  })),
+)
+</script>
+
+<template>
+  <section class="learn-section">
+    <h2 class="learn-section-heading">{{ heading }}</h2>
+    <div class="learn-cards-grid">
+      <InfoCard
+        v-for="card in categoryCards"
+        :key="card.link"
+        :card="card"
+      />
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.learn-section {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 48px 24px 56px;
+}
+
+@media (min-width: 768px) {
+  .learn-section {
+    padding: 48px 24px 64px;
+  }
+}
+
+.learn-section-heading {
+  text-align: center;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+  margin: 0 0 32px;
+}
+
+.learn-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 960px) {
+  .learn-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+
+================================================================================
+FILE: docs/.vitepress/theme/styles/layout.css
+================================================================================
+/* ==========================================================================
+   1. Header 顶部导航：非吸顶、通宽、左右对齐与无分割线
+   ========================================================================== */
+
+/* 取消 VitePress 默认 fixed 吸顶，让 Header 随页面自然滚动 */
+.VPNav {
+  position: relative !important;
+  top: auto !important;
+  z-index: 30;
+}
+
+/* 统一全站 Header 左右内边距为 24px（含带侧边栏的详情页） */
+.VPNavBar .wrapper,
+.VPNavBar.has-sidebar .wrapper {
+  padding: 0 24px !important;
+}
+
+/* 放开容器最大宽度，实现 100% 通宽布局 */
+.VPNavBar .container,
+.VPNavBar.has-sidebar .container,
+.VPLocalNav .container {
+  max-width: 100% !important;
+}
+
+/* 覆盖详情页左侧 Title 绝对定位，使其和普通页面一致靠左对齐（仅匹配 .container > .title，避免误伤语言切换弹窗内的 .title） */
+.VPNavBar.has-sidebar .container > .title {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  width: auto !important;
+  padding: 0 !important;
+}
+
+/* 移除详情页导航栏右侧多余的左侧占位 padding */
+.VPNavBar.has-sidebar .content,
+.VPNavBar.has-sidebar .divider {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* 加粗突出站点标题 "Learn"，与右侧普通导航链接形成层次区分 */
+.VPNavBarTitle .title {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  color: var(--vp-c-text-1) !important;
+  letter-spacing: -0.02em;
+}
+
+/* 头像 Logo 圆角与裁切适配 */
+.VPNavBarTitle .logo {
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+/* 移动端默认右对齐，移除自带负边距 */
+.VPNavBar .content-body {
+  justify-content: flex-end !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* 移除导航栏右侧工具图标之间的竖直分割线 */
+.VPNavBar .content-body > *::before {
+  display: none !important;
+  content: none !important;
+}
+
+.VPNavBar .content-body .search {
+  flex-grow: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 6px;
+}
+
+/* 平板及桌面端（>= 768px）：主导航紧贴 Logo 右侧，功能区靠右依次排列 */
+@media (min-width: 768px) {
+  .VPNavBar .content-body {
+    justify-content: flex-start !important;
+    gap: 12px;
+  }
+
+  /* 仅匹配直接子元素 .VPNavBarMenu，避免污染语言切换 VPFlyout 内部的 .menu 下拉框 */
+  .VPNavBar .content-body > .menu {
+    order: 1;
+    margin-left: 20px;
+    margin-right: auto;
+  }
+
+  .VPNavBar .content-body > .search {
+    order: 2;
+  }
+
+  .VPNavBar .content-body > .appearance {
+    order: 3;
+  }
+
+  .VPNavBar .content-body > .translations {
+    order: 4;
+  }
+
+  .VPNavBar .content-body > .social-links {
+    order: 5;
+    margin-right: 0 !important;
+  }
+
+  .VPNavBar .content-body > .extra {
+    order: 6;
+  }
+
+  .VPNavBar .content-body > .hamburger {
+    order: 7;
+  }
+}
+
+@media (max-width: 767px) {
+  .VPNavBar .content-body .search {
+    margin-left: auto;
+  }
+}
+
+/* ==========================================================================
+   2. 详情页 Grid 布局：白色粘性左侧栏 + 右侧分割线 + 全局 Footer
+   ========================================================================== */
+
+/* Header 不再 fixed 后，清除内容区顶部多余的 nav 高度留白 */
+.VPContent {
+  padding-top: 0 !important;
+}
+
+@media (min-width: 960px) {
+  /* 有侧边栏时用 CSS Grid：Header 在顶行，左侧栏与正文在第二行，全局 Footer 在底行 */
+  .Layout:has(.VPSidebar) {
+    display: grid !important;
+    grid-template-columns: var(--vp-sidebar-width) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      'nav nav'
+      'sidebar content'
+      'footer footer';
+  }
+
+  .Layout:has(.VPSidebar) > .VPNav {
+    grid-area: nav;
+  }
+
+  .Layout:has(.VPSidebar) > .VPLocalNav {
+    display: none;
+  }
+
+  /* 左侧边栏外层容器：与右侧 .aside 一致，拉伸占满内容区行高，使内部 .nav 在内容区范围内 sticky 吸顶，滚到底部 Footer 时自然随内容区上移 */
+  .Layout:has(.VPSidebar) > .VPSidebar {
+    grid-area: sidebar;
+    position: static !important;
+    align-self: stretch !important;
+    width: var(--vp-sidebar-width) !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background-color: var(--vp-c-bg) !important;
+    border-right: 1px solid var(--vp-c-divider);
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translateX(0) !important;
+    z-index: 10 !important;
+  }
+
+  .Layout:has(.VPSidebar) > .VPSidebar > .nav {
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding: 24px 24px 48px;
+  }
+
+  /* 隐藏 VitePress 默认侧边栏顶部幕布，避免遮挡自定义分类返回按钮 */
+  .Layout:has(.VPSidebar) > .VPSidebar .curtain {
+    display: none !important;
+  }
+
+  .Layout:has(.VPSidebar) > .VPContent.has-sidebar {
+    grid-area: content;
+    padding-top: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* 确保全局自定义 Footer 在带侧边栏的页面也横跨整行底部 */
+  .Layout:has(.VPSidebar) > .learn-footer {
+    grid-area: footer;
+  }
+}
+
+/* ==========================================================================
+   3. 正文容器与右侧粘性大纲栏（Aside）
+   ========================================================================== */
+
+/* 放开正文容器最大宽度，实现全宽通栏阅读体验 */
+.VPDoc .container,
+.VPDoc .content,
+.VPDoc .content-container {
+  max-width: 100% !important;
+}
+
+/* 右侧大纲目录在 >= 1120px 时显示并 sticky 吸顶 */
+@media (min-width: 1120px) {
+  .VPDoc .container {
+    display: flex !important;
+    justify-content: space-between;
+  }
+
+  .VPDoc .aside {
+    display: block !important;
+    align-self: stretch;
+    max-width: 300px !important;
+    width: 300px !important;
+    padding-left: 32px !important;
+  }
+
+  .VPDoc .aside-container {
+    position: sticky !important;
+    top: 24px !important;
+    padding-top: 0 !important;
+    width: 268px !important;
+    height: auto !important;
+    max-height: calc(100vh - 48px);
+  }
+}
+
+.VPDoc .aside-curtain {
+  display: none !important;
+}
+
+.VPDoc {
+  padding: 24px 24px 56px !important;
+}
+
+@media (min-width: 768px) {
+  .VPDoc {
+    padding: 28px 24px 56px !important;
+  }
+}
+
+.learn-home-page .VPContent {
+  padding-bottom: 0;
+}
+
+
+================================================================================
+FILE: docs/.vitepress/theme/styles/search.css
+================================================================================
+/* ==========================================================================
+   Local Search Translucent Backdrop (vite/docs style)
+   让本地搜索弹窗的遮罩背景呈半透明毛玻璃效果
+   ========================================================================== */
+
+.VPLocalSearchBox .backdrop {
+  background-color: rgba(255, 255, 255, 0.68) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.dark .VPLocalSearchBox .backdrop {
+  background-color: rgba(16, 16, 22, 0.72) !important;
+}
+
+
+================================================================================
+FILE: docs/.vitepress/theme/styles/tokens.css
+================================================================================
+/* ==========================================================================
+   Global Theme Tokens (Vite-inspired Purple Palette, Light & Dark)
+   ========================================================================== */
+
+:root {
+  /* 全宽通栏布局：覆盖 VitePress 默认 1440px 最大宽度限制 */
+  --vp-layout-max-width: 100%;
+  /* 加宽左侧章节侧边栏宽度（默认 272px -> 340px） */
+  --vp-sidebar-width: 340px;
+
+  /* 品牌紫主色系（浅色模式） */
+  --vp-c-brand-1: #6b1eb9;
+  --vp-c-brand-2: #7c3aed;
+  --vp-c-brand-3: #581c87;
+  --vp-c-brand-soft: rgba(107, 30, 185, 0.12);
+
+  /* 站点扩展语义色（用于 Hero 渐变、卡片底色与阴影） */
+  --learn-accent: #6b1eb9;
+  --learn-accent-2: #4f46e5;
+  --learn-accent-3: #a855f7;
+  --learn-accent-hover: #581c87;
+  --learn-hero-gradient: linear-gradient(90deg, #4f46e5 0%, #6b1eb9 55%, #a855f7 100%);
+  --learn-hero-bg: linear-gradient(125deg, #f8f6fc 0%, #f1eafb 50%, #eae8fb 100%);
+  --learn-card-bg: #ffffff;
+  --learn-card-border: #e5e1ee;
+}
+
+.dark {
+  /* 品牌紫主色系（深色模式：使用 VitePress 原生干净暗色底，不加暗色蒙层） */
+  --vp-c-brand-1: #a879ff;
+  --vp-c-brand-2: #bd97ff;
+  --vp-c-brand-3: #8b5cf6;
+  --vp-c-brand-soft: rgba(168, 121, 255, 0.16);
+
+  --learn-accent: #a879ff;
+  --learn-accent-2: #9499ff;
+  --learn-accent-3: #c084fc;
+  --learn-accent-hover: #bd97ff;
+  --learn-hero-gradient: linear-gradient(90deg, #9499ff 0%, #a879ff 55%, #e879f9 100%);
+  --learn-hero-bg: var(--vp-c-bg-alt);
+  --learn-card-bg: var(--vp-c-bg-soft);
+  --learn-card-border: var(--vp-c-divider);
+}
+
+
+================================================================================
+FILE: docs/.vitepress/theme/styles.css
+================================================================================
+@import './styles/tokens.css';
+@import './styles/layout.css';
+@import './styles/search.css';
+
+
+================================================================================
+FILE: docs/en/cloud-native/index.md
+================================================================================
+---
+layout: page
+title: Cloud Native
+---
+
+<script setup>
+import ModuleDirectory from '../../.vitepress/theme/components/ModuleDirectory.vue'
+</script>
+
+<ModuleDirectory category="cloud-native" />
+
+
+================================================================================
+FILE: docs/en/docs/api-examples.md
+================================================================================
+---
+outline: deep
+---
+
+# Runtime API Examples
+
+This page demonstrates usage of some of the runtime APIs provided by VitePress.
+
+The main `useData()` API can be used to access site, theme, and page data for the current page. It works in both `.md` and `.vue` files:
+
+```md
+<script setup>
+import { useData } from 'vitepress'
+
+const { theme, page, frontmatter } = useData()
+</script>
+
+## Results
+
+### Theme Data
+<pre>{{ theme }}</pre>
+
+### Page Data
+<pre>{{ page }}</pre>
+
+### Page Frontmatter
+<pre>{{ frontmatter }}</pre>
+```
+
+<script setup>
+import { useData } from 'vitepress'
+
+const { site, theme, page, frontmatter } = useData()
+</script>
+
+## Results
+
+### Theme Data
+<pre>{{ theme }}</pre>
+
+### Page Data
+<pre>{{ page }}</pre>
+
+### Page Frontmatter
+<pre>{{ frontmatter }}</pre>
+
+## More
+
+Check out the documentation for the [full list of runtime APIs](https://vitepress.dev/reference/runtime-api#usedata).
+
+
+================================================================================
+FILE: docs/en/docs/markdown-examples.md
+================================================================================
+# Markdown Extension Examples
+
+This page demonstrates some of the built-in markdown extensions provided by VitePress.
+
+## Syntax Highlighting
+
+VitePress provides Syntax Highlighting powered by [Shiki](https://github.com/shikijs/shiki), with additional features like line-highlighting:
+
+**Input**
+
+````md
+```js{4}
+export default {
+  data () {
+    return {
+      msg: 'Highlighted!'
+    }
+  }
+}
+```
+````
+
+**Output**
+
+```js{4}
+export default {
+  data () {
+    return {
+      msg: 'Highlighted!'
+    }
+  }
+}
+```
+
+## Custom Containers
+
+**Input**
+
+```md
+::: info
+This is an info box.
+:::
+
+::: tip
+This is a tip.
+:::
+
+::: warning
+This is a warning.
+:::
+
+::: danger
+This is a dangerous warning.
+:::
+
+::: details
+This is a details block.
+:::
+```
+
+**Output**
+
+::: info
+This is an info box.
+:::
+
+::: tip
+This is a tip.
+:::
+
+::: warning
+This is a warning.
+:::
+
+::: danger
+This is a dangerous warning.
+:::
+
+::: details
+This is a details block.
+:::
+
+## More
+
+Check out the documentation for the [full list of markdown extensions](https://vitepress.dev/guide/markdown).
+
+
+================================================================================
+FILE: docs/en/docs/sing-box/client.md
+================================================================================
+# Client Installation & Configuration
+
+This page covers installing the **sing-box** client, configuring TUN-mode routing with Reality, and verifying connectivity.
+
+::: info Prerequisite
+Complete [Server Installation & Configuration](/docs/sing-box/) first and keep your `<YOUR_SERVER_IP>`, `<YOUR_UUID>`, `<YOUR_PUBLIC_KEY>`, and `<YOUR_SHORT_ID>` ready.
+:::
+
+## 1. Install the Client
+
+Choose the client for your platform:
+
+- **Windows / macOS / Linux (CLI)**: Download the latest `sing-box` release from [SagerNet/sing-box Releases](https://github.com/SagerNet/sing-box/releases).
+  - Windows (Scoop): `scoop install sing-box`
+  - macOS (Homebrew): `brew install sing-box`
+- **GUI Clients**:
+  - **iOS / macOS**: `sing-box` official app (App Store)
+  - **Android**: `sing-box` for Android (GitHub Releases / Google Play)
+  - **Windows GUI**: Official `sing-box` Windows client or compatible GUI wrappers (e.g., v2rayN, GUI.for.SingBox)
+
+## 2. Create Client Configuration (`config.json`)
+
+Save the following configuration locally (e.g., `client-config.json`), replacing:
+
+- `<YOUR_SERVER_IP>`: Your VPS public IP address
+- `<YOUR_UUID>`: Same UUID as the server
+- `<YOUR_PUBLIC_KEY>`: The `PublicKey` from `sing-box generate reality-keypair`
+- `<YOUR_SHORT_ID>`: Same `short_id` as the server
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {
+    "level": "info",
+    "timestamp": true
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "address": [
+        "172.18.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "auto_route": true,
+      "strict_route": true,
+      "route_exclude_address": [
+        "127.0.0.0/8",
+        "::1/128",
+        "192.168.0.0/16",
+        "10.0.0.0/8"
+      ]
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "vless",
+      "tag": "proxy",
+      "server": "<YOUR_SERVER_IP>",
+      "server_port": 8443,
+      "uuid": "<YOUR_UUID>",
+      "flow": "xtls-rprx-vision",
+      "tls": {
+        "enabled": true,
+        "server_name": "www.microsoft.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "<YOUR_PUBLIC_KEY>",
+          "short_id": "<YOUR_SHORT_ID>"
+        }
+      }
+    },
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "dns": {
+    "strategy": "ipv4_only",
+    "servers": [
+      {
+        "type": "udp",
+        "tag": "dns-remote",
+        "server": "8.8.8.8",
+        "detour": "proxy"
+      },
+      {
+        "type": "local",
+        "tag": "dns-local",
+        "detour": "direct"
+      }
+    ],
+    "rules": [
+      {
+        "domain": [
+          "localhost"
+        ],
+        "domain_suffix": [
+          "localhost"
+        ],
+        "server": "dns-local"
+      }
+    ],
+    "final": "dns-remote"
+  },
+  "route": {
+    "auto_detect_interface": true,
+    "default_domain_resolver": "dns-local",
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "final": "proxy"
+  }
+}
+```
+
+::: tip Why include `sniff`, `hijack-dns`, `ip_is_private`, and `route_exclude_address`?
+- `{"action": "sniff"}` and `{"protocol": "dns", "action": "hijack-dns"}` follow the [official sing-box Client guide](https://sing-box.sagernet.org/manual/proxy/client/) to inspect traffic and route DNS queries through sing-box's internal DNS engine.
+- `{"ip_is_private": true, "outbound": "direct"}` is the concise official shorthand for routing all loopback and private LAN ranges directly instead of listing CIDRs manually.
+- Keeping `"strict_route": true` prevents Windows multihomed DNS leaks, while `"address"` (including IPv6) + `"route_exclude_address"` ensures `localhost` / `127.0.0.1` local dev servers (such as VitePress on port `5173`) remain reachable.
+:::
+
+## 3. Run the Client
+
+Validate the configuration first:
+
+```bash
+sing-box check -c client-config.json
+```
+
+Start `sing-box` (TUN mode requires Administrator privileges on Windows or `sudo` on Linux/macOS):
+
+```bash
+# Linux / macOS
+sudo sing-box run -c client-config.json
+
+# Windows (Run PowerShell as Administrator)
+sing-box.exe run -c client-config.json
+```
+
+## 4. Verification & Troubleshooting
+
+- **Verify egress IP**: Visit `https://ifconfig.me` or run `curl https://ifconfig.me` — it should return `<YOUR_SERVER_IP>`.
+- **Time synchronization**: Reality rejects handshakes if the clock skew between server and client exceeds the threshold. Keep NTP enabled on both sides.
+- **Keypair mismatch**: Ensure `private_key` is only in the server config and `public_key` is only in the client config.
+- **Port 8443 unreachable**: Check `docker ps`, `ss -tulnp | grep 8443`, and your cloud provider's inbound security group rules.
+
+
+================================================================================
+FILE: docs/en/docs/sing-box/index.md
+================================================================================
+# Server Installation & Configuration
+
+This guide walks through deploying the **sing-box** server from scratch using **VLESS + XTLS-Vision + Reality** inside Docker.
+
+## Overview
+
+- **Protocol**: `vless` with `xtls-rprx-vision` flow
+- **Transport Security**: TLS **Reality** (no domain name or TLS certificate required on the server; uses `www.microsoft.com:443` as the camouflage handshake target)
+- **Server Runtime**: Official Docker image `ghcr.io/sagernet/sing-box` listening on port `8443`
+
+## 1. Install Docker
+
+On your Linux VPS (Ubuntu/Debian example):
+
+```bash
+curl -fsSL https://get.docker.com | sh
+sudo systemctl enable --now docker
+```
+
+Create the configuration directory:
+
+```bash
+sudo mkdir -p /etc/sing-box
+```
+
+## 2. Generate Credentials (Keypair, UUID, Short ID)
+
+You can generate all required credentials directly using the official `sing-box` Docker image without installing the binary on the host.
+
+### Generate Reality Keypair (`private_key` & `public_key`)
+
+Per the [sing-box TLS Reality documentation](https://sing-box.sagernet.org/configuration/shared/tls/#public_key), both `private_key` (server) and `public_key` (client) are generated together via `sing-box generate reality-keypair`:
+
+```bash
+docker run --rm ghcr.io/sagernet/sing-box generate reality-keypair
+```
+
+Example output:
+
+```text
+PrivateKey: <YOUR_PRIVATE_KEY>
+PublicKey: <YOUR_PUBLIC_KEY>
+```
+
+- Keep `PrivateKey` **only** on the server (`tls.reality.private_key`).
+- Distribute `PublicKey` to clients (`tls.reality.public_key`).
+
+### Generate UUID
+
+```bash
+docker run --rm ghcr.io/sagernet/sing-box generate uuid
+```
+
+Example output: `96962c9b-1f6f-43fd-95a8-da57a8517ba8` (use your newly generated UUID on both server and client).
+
+### Generate `short_id`
+
+`short_id` is a hexadecimal string of 0 to 8 bytes (up to 16 hex characters):
+
+```bash
+docker run --rm ghcr.io/sagernet/sing-box generate rand --hex 8
+```
+
+Example output: `ed3b16c4db48c763`.
+
+::: tip Alternative on Linux
+If `sing-box` is not available locally, you can also generate UUID via `cat /proc/sys/kernel/random/uuid` and `short_id` via `openssl rand -hex 8`. However, the Reality X25519 keypair must be generated with `sing-box generate reality-keypair`.
+:::
+
+## 3. Create Server Configuration
+
+Save the following configuration to `/etc/sing-box/config.json`, replacing `<YOUR_UUID>`, `<YOUR_PRIVATE_KEY>`, and `<YOUR_SHORT_ID>` with the values you generated in Step 2:
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {
+    "level": "info",
+    "timestamp": true
+  },
+  "inbounds": [
+    {
+      "type": "vless",
+      "tag": "vless-in",
+      "listen": "::",
+      "listen_port": 8443,
+      "users": [
+        {
+          "uuid": "<YOUR_UUID>",
+          "flow": "xtls-rprx-vision"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "www.microsoft.com",
+        "reality": {
+          "enabled": true,
+          "handshake": {
+            "server": "www.microsoft.com",
+            "server_port": 443
+          },
+          "private_key": "<YOUR_PRIVATE_KEY>",
+          "short_id": [
+            "<YOUR_SHORT_ID>"
+          ]
+        }
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ]
+}
+```
+
+## 4. Start the Server Container & Open Firewall
+
+Allow TCP port `8443` in your VPS cloud security group and host firewall (e.g., `sudo ufw allow 8443/tcp`), then start the container:
+
+```bash
+docker run -d \
+  -v /etc/sing-box:/etc/sing-box/ \
+  --name=sing-box \
+  --restart=always \
+  -p 8443:8443 \
+  ghcr.io/sagernet/sing-box \
+  -D /var/lib/sing-box \
+  -C /etc/sing-box/ run
+```
+
+Verify the container is running and check logs:
+
+```bash
+docker ps --filter name=sing-box
+docker logs -f sing-box
+```
+
+Next step: continue to [Client Installation & Configuration](/docs/sing-box/client).
+
+
+================================================================================
+FILE: docs/en/dotnet/index.md
+================================================================================
+---
+layout: page
+title: .NET
+---
+
+<script setup>
+import ModuleDirectory from '../../.vitepress/theme/components/ModuleDirectory.vue'
+</script>
+
+<ModuleDirectory category="dotnet" />
+
+
+================================================================================
+FILE: docs/en/index.md
+================================================================================
+---
+layout: page
+pageClass: learn-home-page
+title: Home
+---
+
+<script setup>
+import Home from '../.vitepress/theme/landing/Layout.vue'
+</script>
+
+<Home />
+
+
+
+================================================================================
+FILE: docs/en/qa/sing-box/reality-keys.md
+================================================================================
+# How to generate Reality keypairs, UUID, and `short_id`?
+
+Use the official `sing-box` CLI (or the Docker image directly without installing locally):
+
+- **Reality keypair** (`private_key` for server, `public_key` for client):
+  ```bash
+  docker run --rm ghcr.io/sagernet/sing-box generate reality-keypair
+  ```
+- **UUID** (for `users[].uuid` on server and `uuid` on client):
+  ```bash
+  docker run --rm ghcr.io/sagernet/sing-box generate uuid
+  ```
+- **Short ID** (hexadecimal string, 0–8 bytes / up to 16 hex chars):
+  ```bash
+  docker run --rm ghcr.io/sagernet/sing-box generate rand --hex 8
+  ```
+
+Keep `private_key` strictly on the server and `public_key` on the client. See [Server Installation & Configuration](/docs/sing-box/) for full context.
+
+
+================================================================================
+FILE: docs/en/qa/sing-box/tun-loopback.md
+================================================================================
+# Why can’t I access `localhost` / `127.0.0.1` with TUN enabled?
+
+When `inbounds` uses `tun` with `route.final: "proxy"`, loopback and LAN traffic can be blocked (especially IPv6 `::1` on Windows when `strict_route: true` is set without an IPv6 `tun` address) or hijacked into the proxy:
+
+1. In `inbounds` (`tun`), keep `"strict_route": true` (to prevent Windows multihomed DNS leaks), include an IPv6 prefix in `"address"` (e.g. `"fdfe:dcba:9876::1/126"`), and add `127.0.0.0/8`, `::1/128`, `192.168.0.0/16`, and `10.0.0.0/8` to `"route_exclude_address"`.
+2. In `dns`, set `"strategy": "ipv4_only"` (if your VPS lacks IPv6 egress), add a `local` DNS server (`dns-local`) with `"detour": "direct"`, and route `localhost` to it in `dns.rules`.
+3. In `route`, set `"default_domain_resolver": "dns-local"`, and use the official rule actions `{"action": "sniff"}`, `{"protocol": "dns", "action": "hijack-dns"}`, and `{"ip_is_private": true, "outbound": "direct"}`.
+
+See [Client Installation & Configuration](/docs/sing-box/client) for the complete client template.
+
+
+================================================================================
+FILE: docs/en/training/sing-box/index.md
+================================================================================
+# sing-box & Reality Protocol Fundamentals
+
+This training module explains how **sing-box** works with **VLESS**, **XTLS-Vision**, and **Reality** TLS camouflage, and walks through containerized deployment and hardening.
+
+## Learning Objectives
+
+1. Understand why `server_name` and `handshake.server` (such as `www.microsoft.com:443`) are paired in Reality.
+2. Understand how `private_key` (server) and `public_key` + `short_id` (client) authenticate connections without a server-side certificate.
+3. Practice running `ghcr.io/sagernet/sing-box` in Docker with `/etc/sing-box` mounted and TCP `8443` firewalled.
+
+## Hands-On Lab
+
+- Follow [Server Installation & Configuration](/docs/sing-box/) to provision the Docker server.
+- Follow [Client Installation & Configuration](/docs/sing-box/client) to configure TUN mode and verify egress IP.
+
+
+================================================================================
+FILE: docs/en/vue/index.md
+================================================================================
+---
+layout: page
+title: Vue
+---
+
+<script setup>
+import ModuleDirectory from '../../.vitepress/theme/components/ModuleDirectory.vue'
+</script>
+
+<ModuleDirectory category="vue" />
+
+
+================================================================================
+FILE: docs/tsconfig.json
+================================================================================
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    "skipLibCheck": true,
+    "types": ["vitepress/client"],
+
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["**/*.ts", ".vitepress/**/*.ts", ".vitepress/**/*.vue"]
+}
+
+
+================================================================================
+FILE: docs/zh/cloud-native/index.md
+================================================================================
+---
+layout: page
+title: 云原生
+---
+
+<script setup>
+import ModuleDirectory from '../../.vitepress/theme/components/ModuleDirectory.vue'
+</script>
+
+<ModuleDirectory category="cloud-native" />
+
+
+================================================================================
+FILE: docs/zh/docs/api-examples.md
+================================================================================
+---
+outline: deep
+---
+
+# VitePress 运行时 API 示例
+
+本页面展示如何在 Markdown 与 Vue 中使用 VitePress 提供的 `useData()` 运行时 API。
+
+<script setup>
+import { useData } from 'vitepress'
+
+const { theme, page, frontmatter } = useData()
+</script>
+
+## 运行结果
+
+### 主题数据 (Theme Data)
+<pre>{{ theme }}</pre>
+
+### 页面数据 (Page Data)
+<pre>{{ page }}</pre>
+
+### 页面 Frontmatter
+<pre>{{ frontmatter }}</pre>
+
+
+================================================================================
+FILE: docs/zh/docs/markdown-examples.md
+================================================================================
+# Markdown 扩展语法示例
+
+本页面展示了 VitePress 内置的部分 Markdown 扩展语法。
+
+## 代码块高亮
+
+VitePress 使用 [Shiki](https://github.com/shikijs/shiki) 提供语法高亮，并支持行高亮：
+
+```js{4}
+export default {
+  data () {
+    return {
+      msg: 'Highlighted!'
+    }
+  }
+}
+```
+
+## 自定义提示容器
+
+::: info
+这是一个信息提示框。
+:::
+
+::: tip
+这是一个技巧提示框。
+:::
+
+::: warning
+这是一个警告提示框。
+:::
+
+::: danger
+这是一个危险警告框。
+:::
+
+::: details
+这是一个可折叠详情块。
+:::
+
+
+================================================================================
+FILE: docs/zh/docs/sing-box/client.md
+================================================================================
+# 客户端安装与配置
+
+本页面记录 **sing-box** 客户端安装、TUN 模式与 Reality 路由配置，以及连通性验证与排障方法。
+
+::: info 前置条件
+请先完成 [服务端安装与配置](/zh/docs/sing-box/)，并准备好 `<YOUR_SERVER_IP>`、`<YOUR_UUID>`、`<YOUR_PUBLIC_KEY>` 与 `<YOUR_SHORT_ID>`。
+:::
+
+## 1. 安装客户端
+
+按系统选择对应的客户端：
+
+- **Windows / macOS / Linux（命令行核心）**：前往 [SagerNet/sing-box Releases](https://github.com/SagerNet/sing-box/releases) 下载对应平台版本。
+  - Windows（Scoop）：`scoop install sing-box`
+  - macOS（Homebrew）：`brew install sing-box`
+- **图形化客户端**：
+  - **iOS / macOS**：App Store 搜索官方 `sing-box`
+  - **Android**：`sing-box` for Android（GitHub Releases / Google Play）
+  - **Windows GUI**：官方 `sing-box` Windows 客户端或兼容内核的 GUI（如 v2rayN、GUI.for.SingBox 等）
+
+## 2. 编写客户端配置文件（`client-config.json`）
+
+在本地新建 `client-config.json`，并替换以下占位符：
+
+- `<YOUR_SERVER_IP>`：VPS 公网 IP 地址
+- `<YOUR_UUID>`：与服务端一致的 UUID
+- `<YOUR_PUBLIC_KEY>`：`sing-box generate reality-keypair` 输出的 `PublicKey`
+- `<YOUR_SHORT_ID>`：与服务端一致的 `short_id`
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {
+    "level": "info",
+    "timestamp": true
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "address": [
+        "172.18.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "auto_route": true,
+      "strict_route": true,
+      "route_exclude_address": [
+        "127.0.0.0/8",
+        "::1/128",
+        "192.168.0.0/16",
+        "10.0.0.0/8"
+      ]
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "vless",
+      "tag": "proxy",
+      "server": "<YOUR_SERVER_IP>",
+      "server_port": 8443,
+      "uuid": "<YOUR_UUID>",
+      "flow": "xtls-rprx-vision",
+      "tls": {
+        "enabled": true,
+        "server_name": "www.microsoft.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "<YOUR_PUBLIC_KEY>",
+          "short_id": "<YOUR_SHORT_ID>"
+        }
+      }
+    },
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "dns": {
+    "strategy": "ipv4_only",
+    "servers": [
+      {
+        "type": "udp",
+        "tag": "dns-remote",
+        "server": "8.8.8.8",
+        "detour": "proxy"
+      },
+      {
+        "type": "local",
+        "tag": "dns-local",
+        "detour": "direct"
+      }
+    ],
+    "rules": [
+      {
+        "domain": [
+          "localhost"
+        ],
+        "domain_suffix": [
+          "localhost"
+        ],
+        "server": "dns-local"
+      }
+    ],
+    "final": "dns-remote"
+  },
+  "route": {
+    "auto_detect_interface": true,
+    "default_domain_resolver": "dns-local",
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "final": "proxy"
+  }
+}
+```
+
+::: tip 为什么推荐 `sniff`、`hijack-dns`、`ip_is_private` 与 `route_exclude_address`？
+- `{"action": "sniff"}` 与 `{"protocol": "dns", "action": "hijack-dns"}` 遵循 [sing-box 官方客户端手册](https://sing-box.sagernet.org/zh/manual/proxy/client/)，先嗅探协议/域名再劫持 DNS 交给内部 DNS 引擎处理。
+- `{"ip_is_private": true, "outbound": "direct"}` 是官方推荐的简写，替代手写一长串私有网段，自动放行回环与局域网流量。
+- 在 `tun` 中保持 `"strict_route": true` 可防止 Windows 多网卡 DNS 泄漏，同时配合双栈 `"address"` 与 `"route_exclude_address"` 排除本地回环/内网段，确保 `localhost:5173` 等本地开发服务与外网网站均可正常访问。
+:::
+
+## 3. 启动客户端
+
+先校验配置语法是否正确：
+
+```bash
+sing-box check -c client-config.json
+```
+
+启动 `sing-box`（TUN 模式需要管理员 / root 权限）：
+
+```bash
+# Linux / macOS
+sudo sing-box run -c client-config.json
+
+# Windows（以管理员身份运行 PowerShell）
+sing-box.exe run -c client-config.json
+```
+
+## 4. 验证与常见问题排查
+
+- **验证出口 IP**：终端执行 `curl https://ifconfig.me` 或浏览器访问，返回应为 `<YOUR_SERVER_IP>`。
+- **系统时间同步**：Reality 会校验握手时间差，服务端与客户端时间偏差过大会导致连接失败，建议开启 NTP 自动校时。
+- **公私钥配对检查**：服务端填写 `private_key`，客户端填写同一组生成的 `public_key`，切勿混用。
+- **端口连通性检查**：若连接超时，请核对云安全组、宿主机防火墙及 `docker ps` 端口映射是否均为 `8443`。
+
+
+================================================================================
+FILE: docs/zh/docs/sing-box/index.md
+================================================================================
+# 服务端安装与配置
+
+本页面记录 **sing-box** 基于 **VLESS + XTLS-Vision + Reality** 的 Docker 服务端部署流程，包括环境准备、密钥生成、配置文件编写与容器启动。
+
+## 架构概览
+
+- **协议栈**：`vless` + `xtls-rprx-vision`
+- **传输安全**：TLS **Reality**（服务端无需购买域名和申请 SSL 证书，直接借用 `www.microsoft.com:443` 进行握手伪装）
+- **服务端运行方式**：官方 Docker 镜像 `ghcr.io/sagernet/sing-box`，监听 `8443` 端口
+
+## 1. 安装 Docker
+
+在 Linux VPS 上安装并启动 Docker（以 Ubuntu/Debian 为例）：
+
+```bash
+curl -fsSL https://get.docker.com | sh
+sudo systemctl enable --now docker
+```
+
+创建配置持久化目录：
+
+```bash
+sudo mkdir -p /etc/sing-box
+```
+
+## 2. 生成密钥与凭据（公私钥、UUID、short_id）
+
+无需在宿主机额外安装 `sing-box` 二进制文件，直接通过官方 Docker 镜像即可生成所有必需凭据。
+
+### 生成 Reality 公私钥（`private_key` 与 `public_key`）
+
+参考 [sing-box 官方 TLS Reality 文档](https://sing-box.sagernet.org/configuration/shared/tls/#public_key)，服务端 `private_key` 与客户端 `public_key` 均通过 `sing-box generate reality-keypair` 成对生成：
+
+```bash
+docker run --rm ghcr.io/sagernet/sing-box generate reality-keypair
+```
+
+输出示例：
+
+```text
+PrivateKey: <YOUR_PRIVATE_KEY>
+PublicKey: <YOUR_PUBLIC_KEY>
+```
+
+- `PrivateKey` **仅**填在服务端配置（`tls.reality.private_key`），切勿泄露。
+- `PublicKey` 填在客户端配置（`tls.reality.public_key`）。
+
+### 生成 UUID
+
+```bash
+docker run --rm ghcr.io/sagernet/sing-box generate uuid
+```
+
+输出示例：`96962c9b-1f6f-43fd-95a8-da57a8517ba8`（服务端与客户端必须一致）。
+
+### 生成 `short_id`
+
+`short_id` 为 0~8 字节的十六进制字符串（最多 16 位十六进制字符）：
+
+```bash
+docker run --rm ghcr.io/sagernet/sing-box generate rand --hex 8
+```
+
+输出示例：`ed3b16c4db48c763`。
+
+::: tip 补充说明
+Linux 下也可用 `cat /proc/sys/kernel/random/uuid` 生成 UUID、用 `openssl rand -hex 8` 生成 `short_id`，但 Reality 的 X25519 公私钥对必须使用 `sing-box generate reality-keypair` 生成。
+:::
+
+## 3. 编写服务端配置文件
+
+将以下内容保存为 `/etc/sing-box/config.json`，并将 `<YOUR_UUID>`、`<YOUR_PRIVATE_KEY>`、`<YOUR_SHORT_ID>` 替换为上一步生成的值：
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {
+    "level": "info",
+    "timestamp": true
+  },
+  "inbounds": [
+    {
+      "type": "vless",
+      "tag": "vless-in",
+      "listen": "::",
+      "listen_port": 8443,
+      "users": [
+        {
+          "uuid": "<YOUR_UUID>",
+          "flow": "xtls-rprx-vision"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "www.microsoft.com",
+        "reality": {
+          "enabled": true,
+          "handshake": {
+            "server": "www.microsoft.com",
+            "server_port": 443
+          },
+          "private_key": "<YOUR_PRIVATE_KEY>",
+          "short_id": [
+            "<YOUR_SHORT_ID>"
+          ]
+        }
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ]
+}
+```
+
+## 4. 启动服务端容器并放行防火墙
+
+在云厂商安全组及宿主机防火墙中放行 **TCP 8443** 端口（例如 `sudo ufw allow 8443/tcp`），随后启动容器：
+
+```bash
+docker run -d \
+  -v /etc/sing-box:/etc/sing-box/ \
+  --name=sing-box \
+  --restart=always \
+  -p 8443:8443 \
+  ghcr.io/sagernet/sing-box \
+  -D /var/lib/sing-box \
+  -C /etc/sing-box/ run
+```
+
+检查容器状态与运行日志：
+
+```bash
+docker ps --filter name=sing-box
+docker logs -f sing-box
+```
+
+下一步：继续查看 [客户端安装与配置](/zh/docs/sing-box/client)。
+
+
+================================================================================
+FILE: docs/zh/dotnet/index.md
+================================================================================
+---
+layout: page
+title: .NET
+---
+
+<script setup>
+import ModuleDirectory from '../../.vitepress/theme/components/ModuleDirectory.vue'
+</script>
+
+<ModuleDirectory category="dotnet" />
+
+
+================================================================================
+FILE: docs/zh/index.md
+================================================================================
+---
+layout: page
+pageClass: learn-home-page
+title: 首页
+---
+
+<script setup>
+import Home from '../.vitepress/theme/landing/Layout.vue'
+</script>
+
+<Home />
+
+
+================================================================================
+FILE: docs/zh/qa/sing-box/reality-keys.md
+================================================================================
+# 如何生成并校验 Reality 公私钥、UUID 与 `short_id`？
+
+可直接使用官方 `sing-box` CLI（或通过 Docker 临时容器运行，无需本机额外安装）：
+
+- **Reality 密钥对**（服务端填 `private_key`，客户端填 `public_key`）：
+  ```bash
+  docker run --rm ghcr.io/sagernet/sing-box generate reality-keypair
+  ```
+- **UUID**（服务端 `users[].uuid` 与客户端 `uuid` 必须一致）：
+  ```bash
+  docker run --rm ghcr.io/sagernet/sing-box generate uuid
+  ```
+- **Short ID**（十六进制字符串，0–8 字节，即最多 16 位十六进制字符）：
+  ```bash
+  docker run --rm ghcr.io/sagernet/sing-box generate rand --hex 8
+  ```
+
+请务必将 `private_key` 仅保留在服务端，客户端配置对应的 `public_key`。完整步骤参见 [服务端安装与配置](/zh/docs/sing-box/)。
+
+
+================================================================================
+FILE: docs/zh/qa/sing-box/tun-loopback.md
+================================================================================
+# 开启全局 TUN 后本地 `localhost` / `127.0.0.1` 服务无法访问怎么办？
+
+当客户端启用 `tun` 入站且 `route.final` 设为 `"proxy"` 时，在 Windows 上如果 `tun` 未配置 IPv6 地址却开启了 `"strict_route": true`，系统层会直接拦截 `::1`（`localhost`）访问；同时未配置分流规则也会导致本地请求被误导流到代理：
+
+1. 在 `inbounds`（`tun`）中保持 `"strict_route": true`（防止 Windows 多网卡 DNS 泄漏导致外网打不开），在 `"address"` 中补充 IPv6 网段（如 `"fdfe:dcba:9876::1/126"`），并在 `"route_exclude_address"` 中排除 `127.0.0.0/8`、`::1/128`、`192.168.0.0/16`、`10.0.0.0/8`。
+2. 在 `dns` 中设置 `"strategy": "ipv4_only"`（避免服务端无 IPv6 时浏览器优先走 AAAA 记录超时），增加 `local` 类型（`dns-local`，`"detour": "direct"`），并在 `dns.rules` 中将 `localhost` 指派给 `dns-local`。
+3. 在 `route` 中设置 `"default_domain_resolver": "dns-local"`，并使用官方推荐的规则动作 `{"action": "sniff"}`、`{"protocol": "dns", "action": "hijack-dns"}` 以及 `{"ip_is_private": true, "outbound": "direct"}`。
+
+完整客户端配置模板参见 [客户端安装与配置](/zh/docs/sing-box/client)。
+
+
+================================================================================
+FILE: docs/zh/training/sing-box/index.md
+================================================================================
+# sing-box 网络代理基础与 Reality 原理
+
+本培训课程讲解 **sing-box** 如何结合 **VLESS**、**XTLS-Vision** 与 **Reality** TLS 伪装协议工作，并覆盖 Docker 容器化部署与安全加固实践。
+
+## 学习目标
+
+1. 理解 Reality 中 `server_name` 与 `handshake.server`（如 `www.microsoft.com:443`）的配对原理。
+2. 掌握服务端 `private_key` 与客户端 `public_key`、`short_id` 的无证书鉴权机制。
+3. 实践使用 Docker 运行 `ghcr.io/sagernet/sing-box`，完成 `/etc/sing-box` 持久化挂载与 `8443` 端口防火墙放行。
+
+## 动手实验
+
+- 参考 [服务端安装与配置](/zh/docs/sing-box/) 完成服务端 Docker 部署。
+- 参考 [客户端安装与配置](/zh/docs/sing-box/client) 完成本地 TUN 模式配置与出口 IP 验证。
+
+
+================================================================================
+FILE: docs/zh/vue/index.md
+================================================================================
+---
+layout: page
+title: Vue
+---
+
+<script setup>
+import ModuleDirectory from '../../.vitepress/theme/components/ModuleDirectory.vue'
+</script>
+
+<ModuleDirectory category="vue" />
+
+
+================================================================================
+FILE: docs/_data/categories.ts
+================================================================================
+import type { InfoCardData } from '../.vitepress/theme/components/InfoCard.vue'
+
+export type CategoryKey = 'cloud-native' | 'dotnet' | 'vue'
+export type SectionKey = 'docs' | 'training' | 'qa'
+
+export interface SectionLinkItem {
+  title: string
+  link: string
+}
+
+export interface CategorySection {
+  title: string
+  emptyText: string
+  items: SectionLinkItem[]
+}
+
+export interface CategoryDefinition {
+  id: CategoryKey
+  title: string
+  description: string
+  iconUrl: string
+  officialUrl: string
+  link: string
+  emptyText: string
+  products: InfoCardData[]
+  sections: Record<SectionKey, CategorySection>
+}
+
+export const CATEGORY_ICONS: Record<CategoryKey | 'singBox', string> = {
+  'cloud-native':
+    'https://www.cncf.io/wp-content/themes/cncf-twenty-two/images/favicon.svg',
+  dotnet: 'https://dotnet.microsoft.com/favicon.ico',
+  vue: 'https://vuejs.org/logo.svg',
+  singBox: 'https://sing-box.sagernet.org/assets/icon.svg',
+}
+
+export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
+  en: [
+    {
+      id: 'cloud-native',
+      title: 'Cloud Native',
+      description:
+        'Containers, proxy networking, infrastructure setup, and cloud-native operations.',
+      iconUrl: CATEGORY_ICONS['cloud-native'],
+      officialUrl: 'https://www.cncf.io/',
+      link: '/cloud-native/',
+      emptyText: 'No items in Cloud Native yet.',
+      products: [
+        {
+          iconUrl: CATEGORY_ICONS.singBox,
+          title: 'sing-box',
+          subtitle:
+            'Universal proxy platform: Docker server setup, Reality keypair generation, TUN client configuration, and troubleshooting.',
+          link: '/docs/sing-box/',
+        },
+      ],
+      sections: {
+        docs: {
+          title: 'Documentation',
+          emptyText: 'No documentation items yet.',
+          items: [
+            {
+              title: 'sing-box Server Installation & Configuration',
+              link: '/docs/sing-box/',
+            },
+            {
+              title: 'sing-box Client Installation & Configuration',
+              link: '/docs/sing-box/client',
+            },
+          ],
+        },
+        training: {
+          title: 'Training',
+          emptyText: 'No training items yet.',
+          items: [
+            {
+              title: 'sing-box & Reality Protocol Fundamentals',
+              link: '/training/sing-box/',
+            },
+          ],
+        },
+        qa: {
+          title: 'Q&A',
+          emptyText: 'No Q&A items yet.',
+          items: [
+            {
+              title: 'How to generate Reality keypairs, UUID, and short_id?',
+              link: '/qa/sing-box/reality-keys',
+            },
+            {
+              title: 'Why can’t I access localhost / 127.0.0.1 with TUN enabled?',
+              link: '/qa/sing-box/tun-loopback',
+            },
+          ],
+        },
+      },
+    },
+    {
+      id: 'dotnet',
+      title: '.NET',
+      description:
+        'ASP.NET Core, C#, runtime architecture, and backend engineering notes.',
+      iconUrl: CATEGORY_ICONS.dotnet,
+      officialUrl: 'https://dotnet.microsoft.com/',
+      link: '/dotnet/',
+      emptyText: '.NET items coming soon.',
+      products: [],
+      sections: {
+        docs: {
+          title: 'Documentation',
+          emptyText: '.NET documentation items coming soon.',
+          items: [],
+        },
+        training: {
+          title: 'Training',
+          emptyText: '.NET training modules coming soon.',
+          items: [],
+        },
+        qa: {
+          title: 'Q&A',
+          emptyText: '.NET Q&A entries coming soon.',
+          items: [],
+        },
+      },
+    },
+    {
+      id: 'vue',
+      title: 'Vue',
+      description:
+        'Vue, VitePress, frontend engineering, and documentation authoring guides.',
+      iconUrl: CATEGORY_ICONS.vue,
+      officialUrl: 'https://vuejs.org/',
+      link: '/vue/',
+      emptyText: 'No items in Vue yet.',
+      products: [
+        {
+          icon: 'MD',
+          title: 'Markdown Extension Examples',
+          subtitle:
+            'Syntax highlighting, custom containers, and documentation formatting conventions.',
+          link: '/docs/markdown-examples',
+        },
+        {
+          icon: 'API',
+          title: 'Runtime API Examples',
+          subtitle:
+            'Inspect site, theme, and page metadata with VitePress useData().',
+          link: '/docs/api-examples',
+        },
+      ],
+      sections: {
+        docs: {
+          title: 'Documentation',
+          emptyText: 'No documentation items yet.',
+          items: [
+            {
+              title: 'Markdown Extension Examples',
+              link: '/docs/markdown-examples',
+            },
+            {
+              title: 'Runtime API Examples',
+              link: '/docs/api-examples',
+            },
+          ],
+        },
+        training: {
+          title: 'Training',
+          emptyText: 'Vue training modules coming soon.',
+          items: [],
+        },
+        qa: {
+          title: 'Q&A',
+          emptyText: 'Vue Q&A entries coming soon.',
+          items: [],
+        },
+      },
+    },
+  ],
+  zh: [
+    {
+      id: 'cloud-native',
+      title: '云原生',
+      description: '涵盖容器化部署、网络代理、基础设施搭建与云原生运维实践。',
+      iconUrl: CATEGORY_ICONS['cloud-native'],
+      officialUrl: 'https://www.cncf.io/',
+      link: '/zh/cloud-native/',
+      emptyText: '云原生专区暂无内容。',
+      products: [
+        {
+          iconUrl: CATEGORY_ICONS.singBox,
+          title: 'sing-box',
+          subtitle:
+            '通用网络代理平台：涵盖 Docker 服务端部署、Reality 密钥生成、TUN 客户端配置与排障指南。',
+          link: '/zh/docs/sing-box/',
+        },
+      ],
+      sections: {
+        docs: {
+          title: '文档',
+          emptyText: '暂无文档。',
+          items: [
+            {
+              title: 'sing-box 服务端安装与配置',
+              link: '/zh/docs/sing-box/',
+            },
+            {
+              title: 'sing-box 客户端安装与配置',
+              link: '/zh/docs/sing-box/client',
+            },
+          ],
+        },
+        training: {
+          title: '培训',
+          emptyText: '暂无培训课程。',
+          items: [
+            {
+              title: 'sing-box 网络代理基础与 Reality 原理',
+              link: '/zh/training/sing-box/',
+            },
+          ],
+        },
+        qa: {
+          title: 'Q&A',
+          emptyText: '暂无常见问题。',
+          items: [
+            {
+              title: '如何生成并校验 Reality 公私钥、UUID 与 short_id？',
+              link: '/zh/qa/sing-box/reality-keys',
+            },
+            {
+              title: '开启全局 TUN 后本地 localhost / 127.0.0.1 服务无法访问怎么办？',
+              link: '/zh/qa/sing-box/tun-loopback',
+            },
+          ],
+        },
+      },
+    },
+    {
+      id: 'dotnet',
+      title: '.NET',
+      description: '涵盖 ASP.NET Core、C# 运行时架构与后端工程化实践。',
+      iconUrl: CATEGORY_ICONS.dotnet,
+      officialUrl: 'https://dotnet.microsoft.com/',
+      link: '/zh/dotnet/',
+      emptyText: '.NET 专区内容即将上线。',
+      products: [],
+      sections: {
+        docs: {
+          title: '文档',
+          emptyText: '.NET 相关文档即将上线。',
+          items: [],
+        },
+        training: {
+          title: '培训',
+          emptyText: '.NET 培训课程即将上线。',
+          items: [],
+        },
+        qa: {
+          title: 'Q&A',
+          emptyText: '.NET 常见问题即将上线。',
+          items: [],
+        },
+      },
+    },
+    {
+      id: 'vue',
+      title: 'Vue',
+      description: '涵盖 Vue、VitePress、前端工程化与文档站点写作规范。',
+      iconUrl: CATEGORY_ICONS.vue,
+      officialUrl: 'https://vuejs.org/',
+      link: '/zh/vue/',
+      emptyText: 'Vue 专区暂无内容。',
+      products: [
+        {
+          icon: 'MD',
+          title: 'Markdown 扩展语法示例',
+          subtitle: '代码块高亮、自定义提示容器与文档排版规范。',
+          link: '/zh/docs/markdown-examples',
+        },
+        {
+          icon: 'API',
+          title: 'VitePress 运行时 API 示例',
+          subtitle: '在 Markdown 与 Vue 中使用 useData() 访问站点元数据。',
+          link: '/zh/docs/api-examples',
+        },
+      ],
+      sections: {
+        docs: {
+          title: '文档',
+          emptyText: '暂无文档。',
+          items: [
+            {
+              title: 'Markdown 扩展语法示例',
+              link: '/zh/docs/markdown-examples',
+            },
+            {
+              title: 'VitePress 运行时 API 示例',
+              link: '/zh/docs/api-examples',
+            },
+          ],
+        },
+        training: {
+          title: '培训',
+          emptyText: 'Vue 培训课程即将上线。',
+          items: [],
+        },
+        qa: {
+          title: 'Q&A',
+          emptyText: 'Vue 常见问题即将上线。',
+          items: [],
+        },
+      },
+    },
+  ],
+}
+
+
+================================================================================
+FILE: docs/_data/home.ts
+================================================================================
+import { categories, type CategoryDefinition } from './categories.ts'
+
+export interface HomeFooterResource {
+  text: string
+  iconUrl: string
+  link: string
+}
+
+export interface HomeLocaleContent {
+  heroTitle: string
+  heroSubtitle: string
+  searchPlaceholder: string
+  searchButton: string
+  sectionHeading: string
+  categories: CategoryDefinition[]
+  footer: {
+    resourcesTitle: string
+    resources: HomeFooterResource[]
+    socialTitle: string
+    copyright: string
+  }
+}
+
+export const homeContent: Record<'en' | 'zh', HomeLocaleContent> = {
+  en: {
+    heroTitle: 'Build with answers in reach',
+    heroSubtitle:
+      'Dive into product documentation, hands-on deployment notes, structured training, and practical Q&A.',
+    searchPlaceholder: 'Search Learn documentation...',
+    searchButton: 'Search',
+    sectionHeading: 'Explore by category',
+    categories: categories.en,
+    footer: {
+      resourcesTitle: 'Resources',
+      resources: categories.en.map((cat) => ({
+        text: cat.title,
+        iconUrl: cat.iconUrl,
+        link: cat.officialUrl,
+      })),
+      socialTitle: 'Social',
+      copyright: '© 2026-present Learn. Product Documentation & Knowledge Base.',
+    },
+  },
+  zh: {
+    heroTitle: '构建触手可及的技术知识库',
+    heroSubtitle:
+      '汇集产品介绍文档、实战部署与学习记录、产品培训课程以及常见问题解答。',
+    searchPlaceholder: '搜索文档、培训与 Q&A...',
+    searchButton: 'Search',
+    sectionHeading: '按技术分类浏览',
+    categories: categories.zh,
+    footer: {
+      resourcesTitle: '相关资源',
+      resources: categories.zh.map((cat) => ({
+        text: cat.title,
+        iconUrl: cat.iconUrl,
+        link: cat.officialUrl,
+      })),
+      socialTitle: '社交链接',
+      copyright: '© 2026-present Learn. 产品文档与技术知识库。',
+    },
+  },
+}
+
+
+================================================================================
+FILE: docs/_data/navigation.ts
+================================================================================
+import type { DefaultTheme } from 'vitepress'
+import { categories, type CategoryDefinition } from './categories.ts'
+
+function buildNav(locale: 'en' | 'zh'): DefaultTheme.NavItem[] {
+  return categories[locale].map((cat) => ({
+    text: cat.title,
+    link: cat.link,
+    activeMatch: cat.link,
+  }))
+}
+
+function buildCategorySidebar(
+  cat: CategoryDefinition,
+): DefaultTheme.SidebarItem[] {
+  const sidebar: DefaultTheme.SidebarItem[] = []
+
+  for (const key of ['docs', 'training', 'qa'] as const) {
+    const sec = cat.sections[key]
+    if (sec.items.length) {
+      sidebar.push({
+        text: sec.title,
+        collapsed: false,
+        items: sec.items.map((item) => ({
+          text: item.title,
+          link: item.link,
+        })),
+      })
+    }
+  }
+
+  return sidebar
+}
+
+function buildSidebar(locale: 'en' | 'zh'): DefaultTheme.Sidebar {
+  const result: DefaultTheme.Sidebar = {}
+  for (const cat of categories[locale]) {
+    const items = buildCategorySidebar(cat)
+    for (const key of ['docs', 'training', 'qa'] as const) {
+      for (const item of cat.sections[key].items) {
+        result[item.link] = items
+      }
+    }
+  }
+  return result
+}
+
+export const enNav: DefaultTheme.NavItem[] = buildNav('en')
+export const zhNav: DefaultTheme.NavItem[] = buildNav('zh')
+
+export const enSidebar: DefaultTheme.Sidebar = buildSidebar('en')
+export const zhSidebar: DefaultTheme.Sidebar = buildSidebar('zh')
+
+
+================================================================================
+FILE: package.json
+================================================================================
+{
+  "name": "learn",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "@iconify/vue": "^5.0.6",
+    "typescript": "^6.0.3",
+    "vitepress": "2.0.0-alpha.16",
+    "vitepress-plugin-llms": "^1.15.0",
+    "vue": "^3.5.47",
+    "vue-tsc": "^3.4.0"
+  }
+}
+
