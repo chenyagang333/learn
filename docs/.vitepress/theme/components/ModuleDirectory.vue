@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useData } from 'vitepress'
 import { categories, type CategoryKey } from '../../../_data/categories'
 import InfoCard from './InfoCard.vue'
@@ -16,25 +16,14 @@ const activeCategory = computed(() => {
   return list.find((c) => c.id === props.category) ?? list[0]
 })
 
-const bgLoaded = ref(false)
-const bgFailed = ref(false)
-
-watch(
-  () => activeCategory.value.iconUrl,
-  () => {
-    bgLoaded.value = false
-    bgFailed.value = false
-  },
-)
 </script>
 
 <template>
   <div class="learn-directory">
     <header class="learn-directory-header">
       <div
-        v-if="activeCategory.iconUrl && !bgFailed"
+        v-if="activeCategory.iconUrl"
         class="learn-header-ambient"
-        :class="{ 'is-ready': bgLoaded }"
         aria-hidden="true"
       >
         <img
@@ -43,8 +32,6 @@ watch(
           loading="lazy"
           decoding="async"
           class="learn-header-ambient-img"
-          @load="bgLoaded = true"
-          @error="bgFailed = true"
         />
         <div class="learn-header-ambient-scrim" />
       </div>
@@ -99,13 +86,8 @@ watch(
   position: absolute;
   inset: -40px;
   z-index: 0;
-  opacity: 0;
-  transition: opacity 0.45s ease;
-  pointer-events: none;
-}
-
-.learn-header-ambient.is-ready {
   opacity: 1;
+  pointer-events: none;
 }
 
 .learn-header-ambient-img {

@@ -8,7 +8,6 @@ defineProps<{
 }>()
 
 const searchQuery = ref('')
-const bgLoaded = ref(false)
 
 function openSearch() {
   const btn = document.querySelector<HTMLButtonElement>('.VPNavBarSearch button')
@@ -36,14 +35,13 @@ function openSearch() {
 
 <template>
   <section class="learn-hero">
-    <div class="learn-hero-ambient" :class="{ 'is-ready': bgLoaded }" aria-hidden="true">
+    <div class="learn-hero-ambient" aria-hidden="true">
       <img
         :src="withBase('/logo.webp')"
         alt=""
         loading="lazy"
         decoding="async"
         class="learn-hero-ambient-img"
-        @load="bgLoaded = true"
       />
       <div class="learn-hero-ambient-scrim" />
     </div>
@@ -89,13 +87,8 @@ function openSearch() {
   position: absolute;
   inset: -40px;
   z-index: 0;
-  opacity: 0;
-  transition: opacity 0.45s ease;
-  pointer-events: none;
-}
-
-.learn-hero-ambient.is-ready {
   opacity: 1;
+  pointer-events: none;
 }
 
 .learn-hero-ambient-img {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 
 const props = withDefaults(
@@ -19,6 +19,7 @@ const props = withDefaults(
 
 const loaded = ref(false)
 const failed = ref(false)
+const imgRef = ref<HTMLImageElement | null>(null)
 
 const resolvedUrl = computed(() => {
   if (!props.iconUrl) return ''
@@ -27,9 +28,24 @@ const resolvedUrl = computed(() => {
     : props.iconUrl
 })
 
-watch(resolvedUrl, () => {
+function syncImgState() {
+  const img = imgRef.value
+  if (img?.complete) {
+    if (img.naturalWidth > 0) {
+      loaded.value = true
+    } else {
+      failed.value = true
+    }
+  }
+}
+
+onMounted(syncImgState)
+
+watch(resolvedUrl, async () => {
   loaded.value = false
   failed.value = false
+  await nextTick()
+  syncImgState()
 })
 </script>
 
@@ -52,6 +68,7 @@ watch(resolvedUrl, () => {
     </span>
     <img
       v-if="resolvedUrl && !failed"
+      ref="imgRef"
       :src="resolvedUrl"
       alt=""
       :width="size"
