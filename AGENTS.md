@@ -15,7 +15,7 @@ This file provides guidance for AI coding assistants working in the `Learn` repo
 - **Framework**: VitePress (`vitepress` v2 alpha) with TypeScript (`docs/tsconfig.json`, ESM `"type": "module"`)
 - **Plugins**: `vitepress-plugin-llms`
 - **Package Manager**: `pnpm`
-- **Base Path**: `/learn/` (configured in `docs/.vitepress/config.ts` for GitHub Pages)
+- **Base Path**: `/` (custom domain `https://learn.zzxwzj.com/` on GitHub Pages)
 - **Local Dev**: `pnpm docs:dev`
 - **Production Build**: `pnpm docs:build`
 - **Preview Build**: `pnpm docs:preview`
@@ -101,6 +101,6 @@ docs/
 - **Detail Page Sidebar Navigation**: Every item detail page's sidebar in `docs/_data/navigation.ts` **must** use collapsible groups (`collapsed: false`) for `Documentation`, `Training`, and `Q&A`, while `SidebarCategoryLink.vue` renders the parent category link with its icon at the top of the sidebar.
 - **Styling Conventions**: Global overrides must be organized into focused files under `docs/.vitepress/theme/styles/` with clear comments; component-specific styles live in each Vue SFC's `<style scoped>`.
 - **Local Component Imports**: Import `ModuleDirectory.vue` locally via `<script setup>` in pages that need it rather than registering it globally in `theme/index.ts`.
-- **Links in Vue Components**: Always wrap internal paths with VitePress `withBase()` so links work properly under `base: '/learn/'`.
+- **Links in Vue Components**: Always wrap internal paths with VitePress `withBase()` so links work properly regardless of `base` configuration.
 - **Links in Markdown**: Use root-relative paths without the `/learn` prefix (e.g., `/cloud-native/sing-box/docs/` or `/zh/cloud-native/sing-box/docs/`), as VitePress prepends `base` automatically.
 - **Security**: Never commit real server IPs, private keys, or production credentials in example configs. Use placeholders (e.g., `<YOUR_SERVER_IP>`) or clearly marked example values.

@@ -5,12 +5,11 @@ import { enNav, enSidebar, zhNav, zhSidebar } from '../_data/navigation.ts'
 const ogTitle = 'Learn'
 const ogDescription =
   'Product documentation, hands-on deployment notes, training, and Q&A'
-const ogUrl = 'https://chenyagang333.github.io/learn'
+const ogUrl = 'https://learn.zzxwzj.com'
 
 export default defineConfig({
   title: 'Learn',
   description: ogDescription,
-  // base: '/learn/',
   cleanUrls: true,
   rewrites: {
     'en/:rest*': ':rest*',
@@ -21,7 +20,7 @@ export default defineConfig({
   },
 
   head: [
-    ['link', { rel: 'icon', type: 'image/webp', href: '/learn/logo.webp' }],
+    ['link', { rel: 'icon', type: 'image/webp', href: '/logo.webp' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:title', content: ogTitle }],
     ['meta', { property: 'og:url', content: ogUrl }],
