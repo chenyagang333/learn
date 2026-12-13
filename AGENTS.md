@@ -26,6 +26,7 @@ Always run `pnpm docs:build` after making changes to verify there are no broken 
 
 - **Default language**: English (stored in `docs/en/`, rewritten via `rewrites: { 'en/:rest*': ':rest*' }` so URLs omit `/en/`, e.g., `/cloud-native/`, `/cloud-native/sing-box/server`).
 - **Chinese language**: Simplified Chinese (served from `docs/zh/`, e.g., `/zh/cloud-native/`, `/zh/cloud-native/sing-box/server`).
+- **Cloud Native Items**: Category products use `{group}/{item}/filename` routes, for example `/cloud-native/docker/ubuntu` and `/zh/cloud-native/docker/ubuntu`.
 - Every new page, product module, training guide, or Q&A entry **must** have both an English version under `docs/en/` and a corresponding Chinese version under `docs/zh/`.
 - Keep navigation, sidebars, and home page cards synchronized across both `root` (English) and `zh` locales in `docs/_data/navigation.ts` and `docs/_data/home.ts`.
 

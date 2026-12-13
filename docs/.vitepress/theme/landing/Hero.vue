@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { withBase } from 'vitepress'
 import type { HomeLocaleContent } from '../../../_data/home'
+import AmbientHeader from '../components/AmbientHeader.vue'
 
 defineProps<{
   content: HomeLocaleContent
@@ -34,19 +34,7 @@ function openSearch() {
 </script>
 
 <template>
-  <section class="learn-hero">
-    <div class="learn-hero-ambient" aria-hidden="true">
-      <img
-        :src="withBase('/logo.webp')"
-        alt=""
-        loading="lazy"
-        decoding="async"
-        class="learn-hero-ambient-img"
-      />
-      <div class="learn-hero-ambient-scrim" />
-    </div>
-
-    <div class="learn-hero-inner">
+  <AmbientHeader ambient-url="/logo.webp">
       <h1 class="learn-hero-title">{{ content.heroTitle }}</h1>
       <p class="learn-hero-subtitle">{{ content.heroSubtitle }}</p>
       <form class="learn-search-form" @submit.prevent="openSearch">
@@ -64,67 +52,10 @@ function openSearch() {
           <span>{{ content.searchButton }}</span>
         </button>
       </form>
-    </div>
-  </section>
+  </AmbientHeader>
 </template>
 
 <style scoped>
-.learn-hero {
-  position: relative;
-  overflow: hidden;
-  background: var(--learn-hero-bg);
-  border-bottom: 1px solid var(--learn-card-border);
-  padding: 48px var(--learn-content-gutter);
-}
-
-@media (min-width: 768px) {
-  .learn-hero {
-    padding: 56px var(--learn-content-gutter);
-  }
-}
-
-.learn-hero-ambient {
-  position: absolute;
-  inset: -40px;
-  z-index: 0;
-  opacity: 1;
-  pointer-events: none;
-}
-
-.learn-hero-ambient-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(60px) saturate(1.8);
-  transform: scale(1.3);
-  opacity: 0.34;
-}
-
-:global(.dark) .learn-hero-ambient-img {
-  opacity: 0.22;
-}
-
-.learn-hero-ambient-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.52) 0%,
-    rgba(255, 255, 255, 0.7) 75%,
-    var(--vp-c-bg) 100%
-  );
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-}
-
-:global(.dark) .learn-hero-ambient-scrim {
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    var(--vp-c-bg) 100%
-  );
-}
-
 .learn-hero-inner {
   position: relative;
   z-index: 1;

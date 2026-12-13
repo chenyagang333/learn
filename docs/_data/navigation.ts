@@ -1,5 +1,5 @@
 import type { DefaultTheme } from 'vitepress'
-import { categories, type CategoryDefinition } from './categories.ts'
+import { categories } from './categories.ts'
 
 function buildNav(locale: 'en' | 'zh'): DefaultTheme.NavItem[] {
   return categories[locale].map((cat) => ({
@@ -9,27 +9,25 @@ function buildNav(locale: 'en' | 'zh'): DefaultTheme.NavItem[] {
   }))
 }
 
-function buildCategorySidebar(
-  cat: CategoryDefinition,
-): DefaultTheme.SidebarItem[] {
-  return [
-    ...cat.sections.docs.items.map((item) => ({
-      text: item.title,
-      link: item.link,
-    })),
-  ]
+function getItemPrefix(link: string): string {
+  const match = link.match(/^(\/(?:zh\/)?[^/]+\/[^/]+\/)/)
+  return match ? match[1] : link
 }
 
 function buildSidebar(locale: 'en' | 'zh'): DefaultTheme.Sidebar {
   const result: DefaultTheme.Sidebar = {}
   for (const cat of categories[locale]) {
-    const sidebarItems = buildCategorySidebar(cat)
-    if (!sidebarItems.length) continue
+    for (const product of cat.products) {
+      const prefix = getItemPrefix(product.link)
+      const sidebarItems = product.pages
+        .map((item) => ({
+          text: item.title,
+          link: item.link,
+        }))
 
-    for (const item of cat.sections.docs.items) {
-      const match = item.link.match(/^(\/(?:zh\/)?[^/]+\/[^/]+\/)/)
-      const prefix = match ? match[1] : item.link
-      result[prefix] = sidebarItems
+      if (sidebarItems.length) {
+        result[prefix] = sidebarItems
+      }
     }
   }
   return result

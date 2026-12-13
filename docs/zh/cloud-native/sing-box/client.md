@@ -6,19 +6,13 @@
 请先完成 [服务端安装与配置](/zh/cloud-native/sing-box/server)，并准备好 `<YOUR_SERVER_IP>`、`<YOUR_UUID>`、`<YOUR_PUBLIC_KEY>` 与 `<YOUR_SHORT_ID>`。
 :::
 
-## 1. 安装客户端
+## 1. 下载客户端
 
-按系统选择对应的客户端：
+请根据操作系统从 [sing-box 官方客户端文档](https://sing-box.sagernet.org/en/docs/clients/)选择并下载受支持的客户端；具体安装包、包管理器和 GUI 的维护由官方文档负责。
 
-- **Windows / macOS / Linux（命令行核心）**：前往 [SagerNet/sing-box Releases](https://github.com/SagerNet/sing-box/releases) 下载对应平台版本。
-  - Windows（Scoop）：`scoop install sing-box`
-  - macOS（Homebrew）：`brew install sing-box`
-- **图形化客户端**：
-  - **iOS / macOS**：App Store 搜索官方 `sing-box`
-  - **Android**：`sing-box` for Android（GitHub Releases / Google Play）
-  - **Windows GUI**：官方 `sing-box` Windows 客户端或兼容内核的 GUI（如 v2rayN、GUI.for.SingBox 等）
+## 2. 编写客户端配置
 
-## 2. 编写客户端配置文件（`client-config.json`）
+配置字段和校验规则请参考 [sing-box 配置文档](https://sing-box.sagernet.org/en/docs/configuration/)。
 
 在本地新建 `client-config.json`，并替换以下占位符：
 
@@ -129,32 +123,11 @@
 ```
 
 ::: tip 为什么推荐 `sniff`、`hijack-dns`、`ip_is_private` 与 `route_exclude_address`？
-- `{"action": "sniff"}` 与 `{"protocol": "dns", "action": "hijack-dns"}` 遵循 [sing-box 官方客户端手册](https://sing-box.sagernet.org/zh/manual/proxy/client/)，先嗅探协议/域名再劫持 DNS 交给内部 DNS 引擎处理。
+- `{"action": "sniff"}` 与 `{"protocol": "dns", "action": "hijack-dns"}` 遵循 [sing-box 官方配置文档](https://sing-box.sagernet.org/en/docs/configuration/)，先嗅探协议/域名再劫持 DNS 交给内部 DNS 引擎处理。
 - `{"ip_is_private": true, "outbound": "direct"}` 是官方推荐的简写，替代手写一长串私有网段，自动放行回环与局域网流量。
 - 在 `tun` 中保持 `"strict_route": true` 可防止 Windows 多网卡 DNS 泄漏，同时配合双栈 `"address"` 与 `"route_exclude_address"` 排除本地回环/内网段，确保 `localhost:5173` 等本地开发服务与外网网站均可正常访问。
 :::
 
-## 3. 启动客户端
+## 3. 导入并启动
 
-先校验配置语法是否正确：
-
-```bash
-sing-box check -c client-config.json
-```
-
-启动 `sing-box`（TUN 模式需要管理员 / root 权限）：
-
-```bash
-# Linux / macOS
-sudo sing-box run -c client-config.json
-
-# Windows（以管理员身份运行 PowerShell）
-sing-box.exe run -c client-config.json
-```
-
-## 4. 验证与常见问题排查
-
-- **验证出口 IP**：终端执行 `curl https://ifconfig.me` 或浏览器访问，返回应为 `<YOUR_SERVER_IP>`。
-- **系统时间同步**：Reality 会校验握手时间差，服务端与客户端时间偏差过大会导致连接失败，建议开启 NTP 自动校时。
-- **公私钥配对检查**：服务端填写 `private_key`，客户端填写同一组生成的 `public_key`，切勿混用。
-- **端口连通性检查**：若连接超时，请核对云安全组、宿主机防火墙及 `docker ps` 端口映射是否均为 `8443`。
+将 JSON 保存为新的客户端配置，导入或粘贴到所选 GUI 后，启动对应代理配置。具体是否需要管理员或 root 权限，由所选客户端和操作系统决定。

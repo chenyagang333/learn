@@ -5,17 +5,12 @@
 ## 架构概览
 
 - **协议栈**：`vless` + `xtls-rprx-vision`
-- **传输安全**：TLS **Reality**（服务端无需购买域名和申请 SSL 证书，直接借用 `www.microsoft.com:443` 进行握手伪装）
-- **服务端运行方式**：官方 Docker 镜像 `ghcr.io/sagernet/sing-box`，监听 `8443` 端口
+- **传输安全**：TLS **Reality**（服务端无需购买域名和申请 SSL 证书；本文示例借用 `www.microsoft.com:443` 作为握手伪装目标，实际部署可按站点要求替换）
+- **服务端运行方式**：官方 Docker 镜像 `ghcr.io/sagernet/sing-box`；本文示例监听 TCP `8443` 端口，实际端口可按防火墙和客户端配置调整
 
 ## 1. 安装 Docker
 
-在 Linux VPS 上安装并启动 Docker（以 Ubuntu/Debian 为例）：
-
-```bash
-curl -fsSL https://get.docker.com | sh
-sudo systemctl enable --now docker
-```
+请先在 Ubuntu VPS 上完成 [Docker Engine 安装](/zh/cloud-native/docker/ubuntu)，确认 Docker 服务已启动。
 
 创建配置持久化目录：
 
@@ -29,7 +24,7 @@ sudo mkdir -p /etc/sing-box
 
 ### 生成 Reality 公私钥（`private_key` 与 `public_key`）
 
-参考 [sing-box 官方 TLS Reality 文档](https://sing-box.sagernet.org/configuration/shared/tls/#public_key)，服务端 `private_key` 与客户端 `public_key` 均通过 `sing-box generate reality-keypair` 成对生成：
+Reality 使用 X25519 密钥对。参考 [sing-box 官方 TLS Reality 文档](https://sing-box.sagernet.org/en/docs/configuration/shared/tls/#reality)，服务端 `private_key` 与客户端 `public_key` 均通过 `sing-box generate reality-keypair` 成对生成：
 
 ```bash
 docker run --rm ghcr.io/sagernet/sing-box generate reality-keypair
@@ -51,7 +46,7 @@ PublicKey: <YOUR_PUBLIC_KEY>
 docker run --rm ghcr.io/sagernet/sing-box generate uuid
 ```
 
-输出示例：`96962c9b-1f6f-43fd-95a8-da57a8517ba8`（服务端与客户端必须一致）。
+输出示例：`96962c9b-1f6f-43fd-95a8-da57a8517ba8`（服务端与客户端必须一致）。UUID 是标准数据格式；Linux 下也可用 `cat /proc/sys/kernel/random/uuid` 或其他兼容生成器生成。
 
 ### 生成 `short_id`
 
@@ -61,13 +56,11 @@ docker run --rm ghcr.io/sagernet/sing-box generate uuid
 docker run --rm ghcr.io/sagernet/sing-box generate rand --hex 8
 ```
 
-输出示例：`ed3b16c4db48c763`。
-
-::: tip 补充说明
-Linux 下也可用 `cat /proc/sys/kernel/random/uuid` 生成 UUID、用 `openssl rand -hex 8` 生成 `short_id`，但 Reality 的 X25519 公私钥对必须使用 `sing-box generate reality-keypair` 生成。
-:::
+输出示例：`ed3b16c4db48c763`。`short_id` 是 Reality 配置中的 0～8 字节十六进制标识；若本机没有 `sing-box`，可用 `openssl rand -hex 8` 生成兼容的十六进制字节，但最长不能超过 16 个十六进制字符。
 
 ## 3. 编写服务端配置文件
+
+完整字段和校验规则请参考 [sing-box 配置文档](https://sing-box.sagernet.org/en/docs/configuration/)。
 
 将以下内容保存为 `/etc/sing-box/config.json`，并将 `<YOUR_UUID>`、`<YOUR_PRIVATE_KEY>`、`<YOUR_SHORT_ID>` 替换为上一步生成的值：
 
@@ -117,6 +110,8 @@ Linux 下也可用 `cat /proc/sys/kernel/random/uuid` 生成 UUID、用 `openssl
 ```
 
 ## 4. 启动服务端容器并放行防火墙
+
+容器运行方式和可用参数请参考 [sing-box Docker 安装文档](https://sing-box.sagernet.org/en/docs/installation/docker/)。
 
 在云厂商安全组及宿主机防火墙中放行 **TCP 8443** 端口（例如 `sudo ufw allow 8443/tcp`），随后启动容器：
 

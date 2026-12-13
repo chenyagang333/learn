@@ -1,14 +1,7 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
 import LazyIcon from './LazyIcon.vue'
-
-export interface InfoCardData {
-  icon?: string
-  iconUrl?: string
-  title: string
-  subtitle: string
-  link: string
-}
+import type { InfoCardData } from '../../../_data/types'
 
 defineProps<{
   card: InfoCardData
@@ -44,11 +37,6 @@ defineProps<{
   text-decoration: none;
   color: inherit;
   cursor: pointer;
-}
-
-:global(.dark) .learn-info-card {
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
-  border: 1px solid var(--learn-card-border);
 }
 
 .learn-info-head {

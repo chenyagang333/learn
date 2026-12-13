@@ -6,19 +6,13 @@ This page covers installing the **sing-box** client, configuring TUN-mode routin
 Complete [Server Installation & Configuration](/cloud-native/sing-box/server) first and keep your `<YOUR_SERVER_IP>`, `<YOUR_UUID>`, `<YOUR_PUBLIC_KEY>`, and `<YOUR_SHORT_ID>` ready.
 :::
 
-## 1. Install the Client
+## 1. Download a Client
 
-Choose the client for your platform:
+Choose a supported client for your platform from the [official sing-box Clients documentation](https://sing-box.sagernet.org/en/docs/clients/). The platform-specific installer, package manager, and GUI are maintained outside this guide.
 
-- **Windows / macOS / Linux (CLI)**: Download the latest `sing-box` release from [SagerNet/sing-box Releases](https://github.com/SagerNet/sing-box/releases).
-  - Windows (Scoop): `scoop install sing-box`
-  - macOS (Homebrew): `brew install sing-box`
-- **GUI Clients**:
-  - **iOS / macOS**: `sing-box` official app (App Store)
-  - **Android**: `sing-box` for Android (GitHub Releases / Google Play)
-  - **Windows GUI**: Official `sing-box` Windows client or compatible GUI wrappers (e.g., v2rayN, GUI.for.SingBox)
+## 2. Create the Client Configuration
 
-## 2. Create Client Configuration (`config.json`)
+The configuration fields are defined in the [sing-box configuration reference](https://sing-box.sagernet.org/en/docs/configuration/).
 
 Save the following configuration locally (e.g., `client-config.json`), replacing:
 
@@ -129,32 +123,11 @@ Save the following configuration locally (e.g., `client-config.json`), replacing
 ```
 
 ::: tip Why include `sniff`, `hijack-dns`, `ip_is_private`, and `route_exclude_address`?
-- `{"action": "sniff"}` and `{"protocol": "dns", "action": "hijack-dns"}` follow the [official sing-box Client guide](https://sing-box.sagernet.org/manual/proxy/client/) to inspect traffic and route DNS queries through sing-box's internal DNS engine.
+- `{"action": "sniff"}` and `{"protocol": "dns", "action": "hijack-dns"}` follow the [official sing-box configuration reference](https://sing-box.sagernet.org/en/docs/configuration/) to inspect traffic and route DNS queries through sing-box's internal DNS engine.
 - `{"ip_is_private": true, "outbound": "direct"}` is the concise official shorthand for routing all loopback and private LAN ranges directly instead of listing CIDRs manually.
 - Keeping `"strict_route": true` prevents Windows multihomed DNS leaks, while `"address"` (including IPv6) + `"route_exclude_address"` ensures `localhost` / `127.0.0.1` local dev servers (such as VitePress on port `5173`) remain reachable.
 :::
 
-## 3. Run the Client
+## 3. Import and Start
 
-Validate the configuration first:
-
-```bash
-sing-box check -c client-config.json
-```
-
-Start `sing-box` (TUN mode requires Administrator privileges on Windows or `sudo` on Linux/macOS):
-
-```bash
-# Linux / macOS
-sudo sing-box run -c client-config.json
-
-# Windows (Run PowerShell as Administrator)
-sing-box.exe run -c client-config.json
-```
-
-## 4. Verification & Troubleshooting
-
-- **Verify egress IP**: Visit `https://ifconfig.me` or run `curl https://ifconfig.me` — it should return `<YOUR_SERVER_IP>`.
-- **Time synchronization**: Reality rejects handshakes if the clock skew between server and client exceeds the threshold. Keep NTP enabled on both sides.
-- **Keypair mismatch**: Ensure `private_key` is only in the server config and `public_key` is only in the client config.
-- **Port 8443 unreachable**: Check `docker ps`, `ss -tulnp | grep 8443`, and your cloud provider's inbound security group rules.
+Save the JSON as a new profile in your selected GUI client, import or paste the configuration, and start the proxy profile. TUN mode may require administrator or root privileges depending on the selected client and operating system.

@@ -1,4 +1,4 @@
-import { categories, type CategoryDefinition } from './categories.ts'
+import { categories, ICONS, type CategoryDefinition } from './categories.ts'
 
 export interface HomeFooterResource {
   text: string
@@ -32,11 +32,23 @@ export const homeContent: Record<'en' | 'zh', HomeLocaleContent> = {
     categories: categories.en,
     footer: {
       resourcesTitle: 'Resources',
-      resources: categories.en.map((cat) => ({
-        text: cat.title,
-        iconUrl: cat.iconUrl,
-        link: cat.officialUrl,
-      })),
+      resources: [
+        ...categories.en.map((cat) => ({
+          text: cat.title,
+          iconUrl: cat.iconUrl,
+          link: cat.officialUrl,
+        })),
+        {
+          text: 'Docker Docs',
+          iconUrl: ICONS.docker,
+          link: 'https://docs.docker.com/',
+        },
+        {
+          text: 'sing-box',
+          iconUrl: ICONS.singBox,
+          link: 'https://sing-box.sagernet.org/',
+        },
+      ],
       socialTitle: 'Social',
       copyright: '© 2026-present Learn. Product Documentation & Knowledge Base.',
     },
@@ -51,11 +63,23 @@ export const homeContent: Record<'en' | 'zh', HomeLocaleContent> = {
     categories: categories.zh,
     footer: {
       resourcesTitle: '相关资源',
-      resources: categories.zh.map((cat) => ({
-        text: cat.title,
-        iconUrl: cat.iconUrl,
-        link: cat.officialUrl,
-      })),
+      resources: [
+        ...categories.zh.map((cat) => ({
+          text: cat.title,
+          iconUrl: cat.iconUrl,
+          link: cat.officialUrl,
+        })),
+        {
+          text: 'Docker Docs',
+          iconUrl: ICONS.docker,
+          link: 'https://docs.docker.com/',
+        },
+        {
+          text: 'sing-box',
+          iconUrl: ICONS.singBox,
+          link: 'https://sing-box.sagernet.org/',
+        },
+      ],
       socialTitle: '社交链接',
       copyright: '© 2026-present Learn. 产品文档与技术知识库。',
     },

@@ -1,42 +1,28 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useData } from 'vitepress'
-import { categories, type CategoryKey } from '../../../_data/categories'
-import InfoCard from './InfoCard.vue'
-import LazyIcon from './LazyIcon.vue'
+import { computed } from "vue";
+import { useData } from "vitepress";
+import { categories, type CategoryKey } from "../../../_data/categories";
+import InfoCard from "./InfoCard.vue";
+import LazyIcon from "./LazyIcon.vue";
+import AmbientHeader from "./AmbientHeader.vue";
 
 const props = defineProps<{
-  category: CategoryKey
-}>()
+  category: CategoryKey;
+}>();
 
-const { lang } = useData()
+const { lang } = useData();
 
 const activeCategory = computed(() => {
-  const list = lang.value.startsWith('zh') ? categories.zh : categories.en
-  return list.find((c) => c.id === props.category) ?? list[0]
-})
-
+  const list = lang.value.startsWith("zh") ? categories.zh : categories.en;
+  return list.find((c) => c.id === props.category) ?? list[0];
+});
 </script>
 
 <template>
   <div class="learn-directory">
-    <header class="learn-directory-header">
-      <div
-        v-if="activeCategory.iconUrl"
-        class="learn-header-ambient"
-        aria-hidden="true"
-      >
-        <img
-          :src="activeCategory.iconUrl"
-          alt=""
-          loading="lazy"
-          decoding="async"
-          class="learn-header-ambient-img"
-        />
-        <div class="learn-header-ambient-scrim" />
-      </div>
-
-      <div class="learn-directory-header-inner">
+    <AmbientHeader
+      :ambient-url="activeCategory.iconUrl"
+    >
         <div class="learn-directory-title-row">
           <LazyIcon
             :icon-url="activeCategory.iconUrl"
@@ -46,8 +32,7 @@ const activeCategory = computed(() => {
           <h1 class="learn-directory-title">{{ activeCategory.title }}</h1>
         </div>
         <p class="learn-directory-desc">{{ activeCategory.description }}</p>
-      </div>
-    </header>
+    </AmbientHeader>
 
     <div class="learn-directory-body">
       <div v-if="activeCategory.products.length" class="learn-directory-grid">
@@ -65,68 +50,6 @@ const activeCategory = computed(() => {
 <style scoped>
 .learn-directory {
   width: 100%;
-}
-
-.learn-directory-header {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  background: var(--learn-hero-bg);
-  border-bottom: 1px solid var(--learn-card-border);
-  padding: 52px var(--learn-content-gutter);
-}
-
-@media (min-width: 768px) {
-  .learn-directory-header {
-    padding: 64px var(--learn-content-gutter);
-  }
-}
-
-.learn-header-ambient {
-  position: absolute;
-  inset: -40px;
-  z-index: 0;
-  opacity: 1;
-  pointer-events: none;
-}
-
-.learn-header-ambient-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(56px) saturate(1.9) contrast(1.08);
-  transform: scale(1.35);
-  opacity: 0.42;
-}
-
-:global(.dark) .learn-header-ambient-img {
-  opacity: 0.25;
-}
-
-.learn-header-ambient-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.56) 0%,
-    rgba(255, 255, 255, 0.72) 72%,
-    var(--vp-c-bg) 100%
-  );
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-}
-
-:global(.dark) .learn-header-ambient-scrim {
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    var(--vp-c-bg) 100%
-  );
-}
-
-.learn-directory-header-inner {
-  position: relative;
-  z-index: 1;
 }
 
 .learn-directory-title-row {

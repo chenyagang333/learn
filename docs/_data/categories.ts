@@ -1,18 +1,6 @@
-import type { InfoCardData } from '../.vitepress/theme/components/InfoCard.vue'
+import type { ProductDefinition } from './types'
 
 export type CategoryKey = 'cloud-native' | 'dotnet' | 'vue'
-export type SectionKey = 'docs' | 'training' | 'qa'
-
-export interface SectionLinkItem {
-  title: string
-  link: string
-}
-
-export interface CategorySection {
-  title: string
-  emptyText: string
-  items: SectionLinkItem[]
-}
 
 export interface CategoryDefinition {
   id: CategoryKey
@@ -22,17 +10,16 @@ export interface CategoryDefinition {
   officialUrl: string
   link: string
   emptyText: string
-  products: InfoCardData[]
-  sections: Record<SectionKey, CategorySection>
+  products: ProductDefinition[]
 }
 
-export const CATEGORY_ICONS: Record<CategoryKey | 'singBox', string> = {
-  'cloud-native':
-    'https://www.cncf.io/wp-content/themes/cncf-twenty-two/images/favicon.svg',
-  dotnet: 'https://dotnet.microsoft.com/favicon.ico',
-  vue: 'https://vuejs.org/logo.svg',
-  singBox: 'https://sing-box.sagernet.org/assets/icon.svg',
-}
+export const ICONS = {
+  cloudNative: '/icons/cloud-native.svg',
+  dotnet: '/icons/dotnet.ico',
+  vue: '/icons/vue.svg',
+  singBox: '/icons/sing-box.svg',
+  docker: '/icons/docker.webp',
+} as const
 
 export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
   en: [
@@ -41,24 +28,31 @@ export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
       title: 'Cloud Native',
       description:
         'Containers, proxy networking, infrastructure setup, and cloud-native operations.',
-      iconUrl: CATEGORY_ICONS['cloud-native'],
+      iconUrl: ICONS.cloudNative,
       officialUrl: 'https://www.cncf.io/',
       link: '/cloud-native/',
       emptyText: 'No items in Cloud Native yet.',
       products: [
         {
-          iconUrl: CATEGORY_ICONS.singBox,
+          iconUrl: ICONS.docker,
+          title: 'Docker',
+          subtitle:
+            'Install Docker Engine on Ubuntu and prepare the host for containerized workloads.',
+          link: '/cloud-native/docker/ubuntu',
+          pages: [
+            {
+              title: 'Docker Engine on Ubuntu',
+              link: '/cloud-native/docker/ubuntu',
+            },
+          ],
+        },
+        {
+          iconUrl: ICONS.singBox,
           title: 'sing-box',
           subtitle:
             'Universal proxy platform: Docker server setup, Reality keypair generation, TUN client configuration, and troubleshooting.',
           link: '/cloud-native/sing-box/server',
-        },
-      ],
-      sections: {
-        docs: {
-          title: 'Documentation',
-          emptyText: 'No documentation items yet.',
-          items: [
+          pages: [
             {
               title: 'Server Installation & Configuration',
               link: '/cloud-native/sing-box/server',
@@ -69,73 +63,29 @@ export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
             },
           ],
         },
-        training: {
-          title: 'Training',
-          emptyText: 'No training items yet.',
-          items: [],
-        },
-        qa: {
-          title: 'Q&A',
-          emptyText: 'No Q&A items yet.',
-          items: [],
-        },
-      },
+      ],
     },
     {
       id: 'dotnet',
       title: '.NET',
       description:
         'ASP.NET Core, C#, runtime architecture, and backend engineering notes.',
-      iconUrl: CATEGORY_ICONS.dotnet,
+      iconUrl: ICONS.dotnet,
       officialUrl: 'https://dotnet.microsoft.com/',
       link: '/dotnet/',
       emptyText: '.NET items coming soon.',
       products: [],
-      sections: {
-        docs: {
-          title: 'Documentation',
-          emptyText: '.NET documentation items coming soon.',
-          items: [],
-        },
-        training: {
-          title: 'Training',
-          emptyText: '.NET training modules coming soon.',
-          items: [],
-        },
-        qa: {
-          title: 'Q&A',
-          emptyText: '.NET Q&A entries coming soon.',
-          items: [],
-        },
-      },
     },
     {
       id: 'vue',
       title: 'Vue',
       description:
         'Vue, VitePress, frontend engineering, and documentation authoring guides.',
-      iconUrl: CATEGORY_ICONS.vue,
+      iconUrl: ICONS.vue,
       officialUrl: 'https://vuejs.org/',
       link: '/vue/',
       emptyText: 'No items in Vue yet.',
       products: [],
-      sections: {
-        docs: {
-          title: 'Documentation',
-          emptyText: 'No documentation items yet.',
-          items: [],
-        },
-        training: {
-          title: 'Training',
-          emptyText: 'Vue training modules coming soon.',
-          items: [],
-        },
-        qa: {
-          title: 'Q&A',
-          emptyText: 'Vue Q&A entries coming soon.',
-          items: [],
-        },
-      },
     },
   ],
   zh: [
@@ -143,24 +93,31 @@ export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
       id: 'cloud-native',
       title: '云原生',
       description: '涵盖容器化部署、网络代理、基础设施搭建与云原生运维实践。',
-      iconUrl: CATEGORY_ICONS['cloud-native'],
+      iconUrl: ICONS.cloudNative,
       officialUrl: 'https://www.cncf.io/',
       link: '/zh/cloud-native/',
       emptyText: '云原生专区暂无内容。',
       products: [
         {
-          iconUrl: CATEGORY_ICONS.singBox,
+          iconUrl: ICONS.docker,
+          title: 'Docker',
+          subtitle:
+            '在 Ubuntu 上安装 Docker Engine，并为容器化工作负载准备运行环境。',
+          link: '/zh/cloud-native/docker/ubuntu',
+          pages: [
+            {
+              title: 'Ubuntu 上安装 Docker Engine',
+              link: '/zh/cloud-native/docker/ubuntu',
+            },
+          ],
+        },
+        {
+          iconUrl: ICONS.singBox,
           title: 'sing-box',
           subtitle:
             '通用网络代理平台：涵盖 Docker 服务端部署、Reality 密钥生成、TUN 客户端配置与排障指南。',
           link: '/zh/cloud-native/sing-box/server',
-        },
-      ],
-      sections: {
-        docs: {
-          title: '文档',
-          emptyText: '暂无文档。',
-          items: [
+          pages: [
             {
               title: '服务端安装与配置',
               link: '/zh/cloud-native/sing-box/server',
@@ -171,71 +128,27 @@ export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
             },
           ],
         },
-        training: {
-          title: '培训',
-          emptyText: '暂无培训课程。',
-          items: [],
-        },
-        qa: {
-          title: 'Q&A',
-          emptyText: '暂无常见问题。',
-          items: [],
-        },
-      },
+      ],
     },
     {
       id: 'dotnet',
       title: '.NET',
       description: '涵盖 ASP.NET Core、C# 运行时架构与后端工程化实践。',
-      iconUrl: CATEGORY_ICONS.dotnet,
+      iconUrl: ICONS.dotnet,
       officialUrl: 'https://dotnet.microsoft.com/',
       link: '/zh/dotnet/',
       emptyText: '.NET 专区内容即将上线。',
       products: [],
-      sections: {
-        docs: {
-          title: '文档',
-          emptyText: '.NET 相关文档即将上线。',
-          items: [],
-        },
-        training: {
-          title: '培训',
-          emptyText: '.NET 培训课程即将上线。',
-          items: [],
-        },
-        qa: {
-          title: 'Q&A',
-          emptyText: '.NET 常见问题即将上线。',
-          items: [],
-        },
-      },
     },
     {
       id: 'vue',
       title: 'Vue',
       description: '涵盖 Vue、VitePress、前端工程化与文档站点写作规范。',
-      iconUrl: CATEGORY_ICONS.vue,
+      iconUrl: ICONS.vue,
       officialUrl: 'https://vuejs.org/',
       link: '/zh/vue/',
       emptyText: 'Vue 专区暂无内容。',
       products: [],
-      sections: {
-        docs: {
-          title: '文档',
-          emptyText: '暂无文档。',
-          items: [],
-        },
-        training: {
-          title: '培训',
-          emptyText: 'Vue 培训课程即将上线。',
-          items: [],
-        },
-        qa: {
-          title: 'Q&A',
-          emptyText: 'Vue 常见问题即将上线。',
-          items: [],
-        },
-      },
     },
   ],
 }
