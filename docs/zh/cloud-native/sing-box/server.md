@@ -10,7 +10,7 @@
 
 ## 1. 安装 Docker
 
-请先在 Ubuntu VPS 上完成 [Docker Engine 安装](/zh/cloud-native/docker/ubuntu)，确认 Docker 服务已启动。
+请先在 Ubuntu VPS 上完成 [Docker Engine 安装](/zh/cloud-native/docker/engine/install/ubuntu)，确认 Docker 服务已启动。
 
 创建配置持久化目录：
 

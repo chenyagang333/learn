@@ -38,11 +38,15 @@ export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
           title: 'Docker',
           subtitle:
             'Install Docker Engine on Ubuntu and prepare the host for containerized workloads.',
-          link: '/cloud-native/docker/ubuntu',
+          link: '/cloud-native/docker/engine/install/ubuntu',
           pages: [
             {
               title: 'Docker Engine on Ubuntu',
-              link: '/cloud-native/docker/ubuntu',
+              link: '/cloud-native/docker/engine/install/ubuntu',
+            },
+            {
+              title: 'Linux Post-Installation Steps',
+              link: '/cloud-native/docker/engine/install/linux-postinstall',
             },
           ],
         },
@@ -103,11 +107,15 @@ export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
           title: 'Docker',
           subtitle:
             '在 Ubuntu 上安装 Docker Engine，并为容器化工作负载准备运行环境。',
-          link: '/zh/cloud-native/docker/ubuntu',
+          link: '/zh/cloud-native/docker/engine/install/ubuntu',
           pages: [
             {
               title: 'Ubuntu 上安装 Docker Engine',
-              link: '/zh/cloud-native/docker/ubuntu',
+              link: '/zh/cloud-native/docker/engine/install/ubuntu',
+            },
+            {
+              title: 'Linux 安装后配置步骤',
+              link: '/zh/cloud-native/docker/engine/install/linux-postinstall',
             },
           ],
         },
