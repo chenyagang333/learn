@@ -24,7 +24,7 @@ You can generate all required credentials directly using the official `sing-box`
 
 ### Generate Reality Keypair (`private_key` & `public_key`)
 
-Reality uses an X25519 key pair. Per the [sing-box TLS Reality documentation](https://sing-box.sagernet.org/en/docs/configuration/shared/tls/#reality), both `private_key` (server) and `public_key` (client) are generated together via `sing-box generate reality-keypair`:
+Reality uses an X25519 key pair. Per [TLS · sing-box](https://sing-box.sagernet.org/en/docs/configuration/shared/tls/#reality-fields), both `private_key` (server) and `public_key` (client) are generated together via `sing-box generate reality-keypair`:
 
 ```bash
 docker run --rm ghcr.io/sagernet/sing-box generate reality-keypair

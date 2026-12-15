@@ -24,7 +24,7 @@ sudo mkdir -p /etc/sing-box
 
 ### 生成 Reality 公私钥（`private_key` 与 `public_key`）
 
-Reality 使用 X25519 密钥对。参考 [sing-box 官方 TLS Reality 文档](https://sing-box.sagernet.org/en/docs/configuration/shared/tls/#reality)，服务端 `private_key` 与客户端 `public_key` 均通过 `sing-box generate reality-keypair` 成对生成：
+Reality 使用 X25519 密钥对。参考 [TLS · sing-box](https://sing-box.sagernet.org/en/docs/configuration/shared/tls/#reality-fields)，服务端 `private_key` 与客户端 `public_key` 均通过 `sing-box generate reality-keypair` 成对生成：
 
 ```bash
 docker run --rm ghcr.io/sagernet/sing-box generate reality-keypair
