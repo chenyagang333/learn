@@ -26,6 +26,7 @@ const footer = computed(() =>
               rel="noopener noreferrer"
             >
               <LazyIcon
+                v-if="item.iconUrl"
                 :icon-url="item.iconUrl"
                 :fallback="item.text.slice(0, 1).toUpperCase()"
                 :size="20"

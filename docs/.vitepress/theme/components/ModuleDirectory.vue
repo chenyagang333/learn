@@ -25,6 +25,7 @@ const activeCategory = computed(() => {
     >
         <div class="learn-directory-title-row">
           <LazyIcon
+            v-if="activeCategory.iconUrl"
             :icon-url="activeCategory.iconUrl"
             :fallback="activeCategory.title.slice(0, 1).toUpperCase()"
             :size="42"

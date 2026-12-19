@@ -21,7 +21,7 @@ defineProps<{
         {{ card.title }}
       </span>
     </div>
-    <p class="learn-info-subtitle">{{ card.subtitle }}</p>
+    <p v-if="card.iconUrl || card.icon" class="learn-info-subtitle">{{ card.subtitle }}</p>
   </a>
 </template>
 
