@@ -34,6 +34,14 @@ export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
       emptyText: 'No items in Cloud Native yet.',
       products: [
         {
+          title: 'Cloud Native Deploy Templates',
+          subtitle:
+            'Reusable .NET WebAPI and React SPA deployment templates for Docker and Linux VMs.',
+          link: 'https://cloud-native-deploy-templates.zzxwzj.com/',
+          external: true,
+          pages: [],
+        },
+        {
           iconUrl: ICONS.docker,
           title: 'Docker',
           subtitle:
@@ -102,6 +110,14 @@ export const categories: Record<'en' | 'zh', CategoryDefinition[]> = {
       link: '/zh/cloud-native/',
       emptyText: '云原生专区暂无内容。',
       products: [
+        {
+          title: '云原生部署模板',
+          subtitle:
+            '面向 Docker 与 Linux 虚拟机的 .NET WebAPI 和 React SPA 可复用部署模板。',
+          link: 'https://cloud-native-deploy-templates.zzxwzj.com/zh/',
+          external: true,
+          pages: [],
+        },
         {
           iconUrl: ICONS.docker,
           title: 'Docker',

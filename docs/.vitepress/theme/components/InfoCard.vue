@@ -3,13 +3,21 @@ import { withBase } from 'vitepress'
 import LazyIcon from './LazyIcon.vue'
 import type { InfoCardData } from '../../../_data/types'
 
-defineProps<{
+const props = defineProps<{
   card: InfoCardData
 }>()
+
+const isExternal = props.card.external === true
+const href = isExternal ? props.card.link : withBase(props.card.link)
 </script>
 
 <template>
-  <a :href="withBase(card.link)" class="learn-info-card">
+  <a
+    :href="href"
+    class="learn-info-card"
+    :target="isExternal ? '_blank' : undefined"
+    :rel="isExternal ? 'noopener noreferrer' : undefined"
+  >
     <div class="learn-info-head">
       <LazyIcon
         v-if="card.iconUrl || card.icon"

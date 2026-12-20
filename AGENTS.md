@@ -101,4 +101,5 @@ docs/
 - **Local Component Imports**: Import `ModuleDirectory.vue` locally via `<script setup>` in pages that need it rather than registering it globally in `theme/index.ts`.
 - **Links in Vue Components**: Always wrap internal paths with VitePress `withBase()` so links work properly regardless of `base` configuration.
 - **Links in Markdown**: Use root-relative paths without the `/learn` prefix (e.g., `/cloud-native/sing-box/server` or `/zh/cloud-native/sing-box/server`), as VitePress prepends `base` automatically.
+- **External Product Cards**: For cards that link to another documentation domain, omit `iconUrl`/`icon`, set `external: true`, and preserve `target="_blank"` behavior through `InfoCard.vue`. External links must use the canonical public domain.
 - **Security**: Never commit real server IPs, private keys, or production credentials in example configs. Use placeholders (e.g., `<YOUR_SERVER_IP>`) or clearly marked example values.

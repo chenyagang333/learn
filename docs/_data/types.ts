@@ -4,6 +4,7 @@ export interface InfoCardData {
   title: string
   subtitle: string
   link: string
+  external?: boolean
 }
 
 export interface ProductPage {
@@ -17,4 +18,5 @@ export interface ProductDefinition {
   subtitle: string
   link: string
   pages: ProductPage[]
+  external?: boolean
 }
