@@ -15,7 +15,7 @@ const activeCategory = computed(() => {
   return (
     list.find((cat) => {
       const catBase = withBase(cat.link);
-      return currentPath.startsWith(catBase) && currentPath !== catBase;
+      return currentPath.startsWith(catBase);
     }) ?? null
   );
 });
