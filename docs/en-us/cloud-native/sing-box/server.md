@@ -10,7 +10,7 @@ This guide walks through deploying the **sing-box** server from scratch using **
 
 ## 1. Install Docker
 
-Install Docker Engine on your Ubuntu VPS first: [Docker Engine on Ubuntu](/cloud-native/docker/engine/install/ubuntu).
+Install Docker Engine on your Ubuntu VPS first: [Docker Engine on Ubuntu](/en-us/cloud-native/docker/engine/install/ubuntu).
 
 After Docker is running, create the configuration directory:
 
@@ -133,4 +133,4 @@ docker ps --filter name=sing-box
 docker logs -f sing-box
 ```
 
-Next step: continue to [Client Installation & Configuration](/cloud-native/sing-box/client).
+Next step: continue to [Client Installation & Configuration](/en-us/cloud-native/sing-box/client).

@@ -30,14 +30,14 @@ export const categories: Record<'en-us' | 'zh-cn', CategoryDefinition[]> = {
         'Containers, proxy networking, infrastructure setup, and cloud-native operations.',
       iconUrl: ICONS.cloudNative,
       officialUrl: 'https://www.cncf.io/',
-      link: '/cloud-native/',
+      link: '/en-us/cloud-native/',
       emptyText: 'No items in Cloud Native yet.',
       products: [
         {
           title: 'Cloud Native Deploy Templates',
           subtitle:
             'Reusable .NET WebAPI and React SPA deployment templates for Docker and Linux VMs.',
-          link: 'https://cloud-native-deploy-templates.zzxwzj.com/',
+          link: 'https://cloud-native-deploy-templates.zzxwzj.com/en-us/',
           external: true,
           pages: [],
         },
@@ -46,15 +46,15 @@ export const categories: Record<'en-us' | 'zh-cn', CategoryDefinition[]> = {
           title: 'Docker',
           subtitle:
             'Install Docker Engine on Ubuntu and prepare the host for containerized workloads.',
-          link: '/cloud-native/docker/engine/install/ubuntu',
+          link: '/en-us/cloud-native/docker/engine/install/ubuntu',
           pages: [
             {
               title: 'Docker Engine on Ubuntu',
-              link: '/cloud-native/docker/engine/install/ubuntu',
+              link: '/en-us/cloud-native/docker/engine/install/ubuntu',
             },
             {
               title: 'Linux Post-Installation Steps',
-              link: '/cloud-native/docker/engine/install/linux-postinstall',
+              link: '/en-us/cloud-native/docker/engine/install/linux-postinstall',
             },
           ],
         },
@@ -63,15 +63,15 @@ export const categories: Record<'en-us' | 'zh-cn', CategoryDefinition[]> = {
           title: 'sing-box',
           subtitle:
             'Universal proxy platform: Docker server setup, Reality keypair generation, TUN client configuration, and troubleshooting.',
-          link: '/cloud-native/sing-box/server',
+          link: '/en-us/cloud-native/sing-box/server',
           pages: [
             {
               title: 'Server Installation & Configuration',
-              link: '/cloud-native/sing-box/server',
+              link: '/en-us/cloud-native/sing-box/server',
             },
             {
               title: 'Client Installation & Configuration',
-              link: '/cloud-native/sing-box/client',
+              link: '/en-us/cloud-native/sing-box/client',
             },
           ],
         },
@@ -84,7 +84,7 @@ export const categories: Record<'en-us' | 'zh-cn', CategoryDefinition[]> = {
         'ASP.NET Core, C#, runtime architecture, and backend engineering notes.',
       iconUrl: ICONS.dotnet,
       officialUrl: 'https://dotnet.microsoft.com/',
-      link: '/dotnet/',
+      link: '/en-us/dotnet/',
       emptyText: '.NET items coming soon.',
       products: [],
     },
@@ -95,7 +95,7 @@ export const categories: Record<'en-us' | 'zh-cn', CategoryDefinition[]> = {
         'Vue, VitePress, frontend engineering, and documentation authoring guides.',
       iconUrl: ICONS.vue,
       officialUrl: 'https://vuejs.org/',
-      link: '/vue/',
+      link: '/en-us/vue/',
       emptyText: 'No items in Vue yet.',
       products: [],
     },
