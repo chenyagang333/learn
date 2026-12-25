@@ -24,19 +24,19 @@ Always run `pnpm docs:build` after making changes to verify there are no broken 
 
 ## Internationalization (i18n)
 
-- **Default language**: English (stored in `docs/en/`, rewritten via `rewrites: { 'en/:rest*': ':rest*' }` so URLs omit `/en/`, e.g., `/cloud-native/`, `/cloud-native/sing-box/server`).
-- **Chinese language**: Simplified Chinese (served from `docs/zh/`, e.g., `/zh/cloud-native/`, `/zh/cloud-native/sing-box/server`).
-- **Cloud Native Items**: Category products use `{group}/{item}/filename` routes, for example `/cloud-native/docker/ubuntu` and `/zh/cloud-native/docker/ubuntu`.
-- Every new page, product module, training guide, or Q&A entry **must** have both an English version under `docs/en/` and a corresponding Chinese version under `docs/zh/`.
+- **Default language**: English (stored in `docs/en-us/`, rewritten via `rewrites: { 'en-us/:rest*': ':rest*' }` so URLs omit `/en/`, e.g., `/cloud-native/`, `/cloud-native/sing-box/server`).
+- **Chinese language**: Simplified Chinese (served from `docs/zh-cn/`, e.g., `/zh-cn/cloud-native/`, `/zh-cn/cloud-native/sing-box/server`).
+- **Cloud Native Items**: Category products use `{group}/{item}/filename` routes, for example `/cloud-native/docker/ubuntu` and `/zh-cn/cloud-native/docker/ubuntu`.
+- Every new page, product module, training guide, or Q&A entry **must** have both an English version under `docs/en-us/` and a corresponding Chinese version under `docs/zh-cn/`.
 - Keep navigation, sidebars, and home page cards synchronized across both `root` (English) and `zh` locales in `docs/_data/navigation.ts` and `docs/_data/home.ts`.
 
 ## Category-First Architecture
 
 Top-level navigation, home page cards, and group pages are organized directly by technology category in `docs/_data/categories.ts`:
 
-1. **Cloud Native / 云原生** (`/cloud-native/`, `/zh/cloud-native/`)
-2. **.NET** (`/dotnet/`, `/zh/dotnet/`)
-3. **Vue** (`/vue/`, `/zh/vue/`)
+1. **Cloud Native / 云原生** (`/cloud-native/`, `/zh-cn/cloud-native/`)
+2. **.NET** (`/dotnet/`, `/zh-cn/dotnet/`)
+3. **Vue** (`/vue/`, `/zh-cn/vue/`)
 
 Each category contains three ordered pillars: **Documentation**, **Training**, and **Q&A**.
 
@@ -100,6 +100,6 @@ docs/
 - **Styling Conventions**: Global overrides must be organized into focused files under `docs/.vitepress/theme/styles/` with clear comments; component-specific styles live in each Vue SFC's `<style scoped>`.
 - **Local Component Imports**: Import `ModuleDirectory.vue` locally via `<script setup>` in pages that need it rather than registering it globally in `theme/index.ts`.
 - **Links in Vue Components**: Always wrap internal paths with VitePress `withBase()` so links work properly regardless of `base` configuration.
-- **Links in Markdown**: Use root-relative paths without the `/learn` prefix (e.g., `/cloud-native/sing-box/server` or `/zh/cloud-native/sing-box/server`), as VitePress prepends `base` automatically.
+- **Links in Markdown**: Use root-relative paths without the `/learn` prefix (e.g., `/cloud-native/sing-box/server` or `/zh-cn/cloud-native/sing-box/server`), as VitePress prepends `base` automatically.
 - **External Product Cards**: For cards that link to another documentation domain, omit `iconUrl`/`icon`, set `external: true`, and preserve `target="_blank"` behavior through `InfoCard.vue`. External links must use the canonical public domain.
 - **Security**: Never commit real server IPs, private keys, or production credentials in example configs. Use placeholders (e.g., `<YOUR_SERVER_IP>`) or clearly marked example values.

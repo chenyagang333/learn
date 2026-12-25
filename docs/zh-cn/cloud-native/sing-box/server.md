@@ -10,7 +10,7 @@
 
 ## 1. 安装 Docker
 
-请先在 Ubuntu VPS 上完成 [Docker Engine 安装](/zh/cloud-native/docker/engine/install/ubuntu)，确认 Docker 服务已启动。
+请先在 Ubuntu VPS 上完成 [Docker Engine 安装](/zh-cn/cloud-native/docker/engine/install/ubuntu)，确认 Docker 服务已启动。
 
 创建配置持久化目录：
 
@@ -133,4 +133,4 @@ docker ps --filter name=sing-box
 docker logs -f sing-box
 ```
 
-下一步：继续查看 [客户端安装与配置](/zh/cloud-native/sing-box/client)。
+下一步：继续查看 [客户端安装与配置](/zh-cn/cloud-native/sing-box/client)。
